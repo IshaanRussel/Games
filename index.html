@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>Y/N</title>
+    <meta name="description" content="A small, fast, two-player arcade." />
+    <script>
+      // Pre-paint theme: no flash of wrong theme. Default dark.
+      try {
+        var t = localStorage.getItem('yn.theme') || 'dark';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self';
+  script-src 'self' 'unsafe-inline';
+  style-src 'self' 'unsafe-inline';
+  img-src 'self' data:;
+  font-src 'self';
+  connect-src 'self' https://*.supabase.co wss://*.supabase.co"
+    />
+      <style>
+      .boot{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:system-ui,sans-serif}
+      .boot-mark{font-size:2.4rem;font-weight:800;letter-spacing:.06em;color:#e8eef2}
+      .boot-dots{width:22px;height:22px;border:2px solid #3a4a5a;border-top-color:#ff6b6b;border-radius:50%;animation:bootspin 800ms linear infinite}
+      @keyframes bootspin{to{transform:rotate(360deg)}}
+      @media (prefers-reduced-motion:reduce){.boot-dots{animation:none}}
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <!-- app shell: paints before JS (§15 LCP). React replaces it. -->
+      <div class="boot" aria-hidden="true">
+        <span class="boot-mark">Y/N</span>
+        <span class="boot-dots" aria-hidden="true"></span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
