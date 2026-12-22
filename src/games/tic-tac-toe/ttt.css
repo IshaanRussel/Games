@@ -1,0 +1,90 @@
+/* Tic Tac Toe · Neon Minimal. Square cells, hard mono grid, win glow. */
+
+.ttt-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(88px, 1fr));
+  gap: var(--border);
+  background: var(--line);
+  border: var(--border) solid var(--ink);
+  max-width: min(92vw, 560px);
+  width: 100%;
+  margin: 0 auto;
+  aspect-ratio: 1;
+}
+
+.ttt-cell {
+  position: relative;
+  background: var(--bg);
+  border: none;
+  min-width: 96px; /* §10.1 touch target */
+  min-height: 96px;
+  font-size: clamp(2.4rem, 12vw, 4rem);
+  line-height: 1;
+  color: var(--ink);
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+.ttt-cell:not(:disabled):hover {
+  background: var(--bg-alt);
+}
+
+.ttt-cell:disabled {
+  cursor: default;
+}
+
+.ttt-x,
+.ttt-o {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  animation: ttt-in var(--dur-2) var(--ease);
+}
+
+.ttt-x { color: var(--accent); }
+.ttt-o { color: var(--accent-2); }
+
+/* invalid tap: 2px bounce (§10.1) */
+.ttt-cell.bounce {
+  animation: ttt-bounce 200ms var(--ease);
+}
+
+/* winning line: glow only there (§10.1) */
+.ttt-cell.wincell .ttt-x,
+.ttt-cell.wincell .ttt-o {
+  text-shadow: 0 0 12px var(--glow);
+}
+
+.ttt-cell.wincell {
+  background: var(--bg-alt);
+}
+
+.ttt-cell.just .ttt-x,
+.ttt-cell.just .ttt-o {
+  animation: ttt-in var(--dur-3) var(--ease);
+}
+
+@keyframes ttt-in {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ttt-bounce {
+  0% { transform: none; }
+  35% { transform: translate(2px, 2px); }
+  70% { transform: translate(-1px, -1px); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ttt-x, .ttt-o,
+  .ttt-cell.bounce,
+  .ttt-cell.just .ttt-x,
+  .ttt-cell.just .ttt-o {
+    animation: ttt-fade var(--dur-2) var(--ease);
+  }
+}
+
+@keyframes ttt-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

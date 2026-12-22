@@ -1,0 +1,102 @@
+/* Matchmaking — full-screen in the game's skin (§12.6). */
+
+.mm {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  z-index: 25;
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.mm-glyph {
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 18vw, 6rem);
+  color: var(--accent);
+  animation: mm-breathe 2.4s var(--ease) infinite;
+}
+
+.mm-line {
+  color: var(--ink-2);
+  font-size: var(--text-md);
+}
+
+.mm-elapsed {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.mm-cancel {
+  position: absolute;
+  top: calc(0.75rem + env(safe-area-inset-top));
+  right: 1rem;
+  border: var(--border) solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  color: var(--ink);
+  min-height: 44px;
+  padding: 0 1.1rem;
+  font-weight: 600;
+}
+
+.mm-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.mm-fallback p {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.mm-fb-act {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.mm-found {
+  color: var(--ink);
+  font-size: var(--text-xl);
+  font-family: var(--font-display);
+  animation: mm-slide-up var(--dur-3) var(--ease);
+}
+
+.mm-count {
+  font-size: clamp(4rem, 24vw, 7rem);
+  font-family: var(--font-display);
+  color: var(--accent);
+  animation: mm-pop 600ms var(--ease);
+}
+
+@keyframes mm-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+@keyframes mm-slide-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes mm-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-glyph { animation: none; }
+  .mm-found, .mm-count { animation: mm-fade var(--dur-2) var(--ease); }
+}
+
+@keyframes mm-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

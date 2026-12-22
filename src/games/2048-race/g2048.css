@@ -1,0 +1,100 @@
+/* 2048 Race · Swiss Minimal. Flat, tight grid; ink values only. */
+
+.g2048-wrap {
+  width: min(94vw, 560px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.g2048-score {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+}
+
+.g2048-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  background: var(--bg-alt);
+  border: var(--border) solid var(--ink);
+  border-radius: var(--radius);
+  padding: 8px;
+  aspect-ratio: 1;
+  touch-action: none;
+}
+
+.g2048-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-2);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1rem, 5vw, 1.8rem);
+  transition: transform var(--dur-2) var(--ease);
+}
+
+/* value classes: ink-graded, Swiss restraint (no rainbow) */
+.g2048-cell.v2    { color: var(--ink-2); }
+.g2048-cell.v4    { color: var(--ink); font-size: clamp(1rem, 5vw, 1.9rem); }
+.g2048-cell.v8    { color: var(--ink); background: var(--bg-alt); }
+.g2048-cell.v16   { color: var(--bg-2); background: var(--ink); }
+.g2048-cell.v32   { color: var(--bg-2); background: var(--ink); letter-spacing: -0.02em; }
+.g2048-cell.v64,
+.g2048-cell.v128,
+.g2048-cell.v256,
+.g2048-cell.v512,
+.g2048-cell.v1024,
+.g2048-cell.v2048 {
+  color: var(--bg-2);
+  background: var(--ink);
+  border: 2px solid var(--accent-2); /* gold edge from 64 up */
+  font-size: clamp(0.9rem, 4.4vw, 1.6rem);
+}
+
+/* new tile pops at 1.1 (§10.7) */
+.g2048-cell.pop {
+  animation: g2048-pop 160ms var(--ease);
+}
+
+/* merge pulses once (§10.7) */
+.g2048-cell.merged {
+  animation: g2048-merge 220ms var(--ease);
+}
+
+.g2048-count {
+  text-align: center;
+  font-size: clamp(3rem, 18vw, 5rem);
+  font-family: var(--font-display);
+  color: var(--ink);
+  padding: 2rem 0;
+}
+
+@keyframes g2048-pop {
+  0% { transform: scale(1.1); opacity: 0.4; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes g2048-merge {
+  0% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g2048-cell, .g2048-cell.pop, .g2048-cell.merged {
+    transition: none;
+    animation: g2048-fade var(--dur-2) var(--ease);
+  }
+}
+
+@keyframes g2048-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

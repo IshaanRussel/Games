@@ -1,0 +1,164 @@
+/* Codebreaker · Spy Terminal. CRT scanlines, phosphor, blink cursor. */
+
+.cb-term {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(94vw, 560px);
+  margin: 0 auto;
+  font-family: var(--font-mono);
+  position: relative;
+}
+
+.cb-term::after {
+  /* CRT scanlines overlay (§6.3 effect) — an inline SVG pattern, not a
+     CSS gradient (§2 bans gradients even for effects). */
+  content: '';
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='2' fill='rgba(0,0,0,0.22)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  opacity: 0.55;
+  z-index: 2;
+}
+
+.cb-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-2xs);
+  color: var(--ink-2);
+  letter-spacing: 0.08em;
+}
+
+.cb-commit {
+  color: var(--muted);
+}
+
+.cb-log {
+  min-height: 200px;
+  max-height: 34dvh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 0.6rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cb-line {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
+.cb-line.me { color: var(--ink); }
+.cb-line.sys { color: var(--muted); font-style: italic; }
+.cb-line.solved .cb-res,
+.cb-line.solved {
+  color: var(--accent);
+  text-shadow: 0 0 8px var(--glow);
+}
+
+.cb-line.just { animation: cb-line-in var(--dur-3) var(--ease); }
+
+.cb-who { width: 3.5em; flex: none; }
+.cb-code { letter-spacing: 0.35em; }
+.cb-res { flex: 1; text-align: right; }
+
+.cb-blink {
+  animation: cb-blink 1s steps(2, jump-none) infinite;
+}
+
+@keyframes cb-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* entry slots */
+.cb-pad {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.cb-slot {
+  width: 52px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-xl);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  background: var(--bg-alt);
+}
+
+.cb-slot.empty {
+  color: transparent;
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 8L8 0' stroke='%2300103a22' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* keypad */
+.cb-keys {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.cb-key {
+  min-height: 48px;
+  font-size: var(--text-lg);
+  font-family: var(--font-mono);
+  border: 1px solid var(--line);
+  background: var(--bg-alt);
+  color: var(--ink);
+}
+
+.cb-key:not(:disabled):hover {
+  border-color: var(--accent);
+}
+
+.cb-key:disabled {
+  opacity: 0.3;
+}
+
+.cb-key.util {
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+.cb-go {
+  min-height: 52px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--accent);
+  color: var(--bg);
+  background: var(--accent);
+}
+
+.cb-go:disabled {
+  opacity: 0.35;
+}
+
+@keyframes cb-line-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-blink { animation: none; }
+  .cb-line.just { animation: cb-fade var(--dur-2) var(--ease); }
+}
+
+@keyframes cb-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

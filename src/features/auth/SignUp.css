@@ -1,0 +1,67 @@
+.su-card {
+  max-width: 440px;
+}
+
+.av-pick {
+  border: none;
+  padding: 0;
+  margin: 0.4rem 0 1rem;
+}
+
+.av-chars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.av-opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: var(--border) solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+
+.av-opt .av {
+  width: 78%;
+  height: 78%;
+  border: none;
+  background: transparent;
+}
+
+.av-opt.on {
+  border-color: var(--ink);
+  background: var(--bg-2);
+}
+
+.av-colors {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.cl-opt {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: var(--border) solid var(--line);
+  background: var(--c);
+  padding: 0;
+}
+
+.cl-opt.on {
+  border-color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 400px) {
+  .av-chars {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}

@@ -1,0 +1,93 @@
+/* Reaction Duel · Hazard. One big button; the flash IS the screen. */
+
+.rduel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(94vw, 560px);
+  margin: 0 auto;
+}
+
+.rduel-board {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  color: var(--ink);
+  padding: 0 0.25rem;
+}
+
+.rduel-wins { color: var(--ink); letter-spacing: 0.2em; }
+.rduel-wins.them { color: var(--ink-2); }
+.rduel-round { color: var(--ink-2); }
+
+.rduel-btn {
+  /* the whole arena: full width, tall, hard shadow */
+  width: 100%;
+  min-height: min(60dvh, 420px);
+  border: var(--border) solid var(--accent);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 11vw, 3.4rem);
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 60ms linear;
+}
+
+.rduel-btn.pre {
+  border-color: var(--ink-2);
+}
+
+/* the flash (§10.8): full-bleed yellow, black NOW */
+.rduel-btn.flash {
+  background: var(--accent);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.rduel-btn .rduel-go {
+  color: var(--ink);
+  font-weight: 900;
+}
+
+.rduel-btn.wait .rduel-wait {
+  color: var(--ink-2);
+  font-size: clamp(1.4rem, 7vw, 2rem);
+}
+
+/* locked after an early tap */
+.rduel-btn.locked {
+  animation: rduel-strobe 200ms steps(2, jump-none) 3;
+}
+
+.rduel-locked {
+  color: var(--danger);
+  font-size: clamp(1.3rem, 6vw, 1.8rem);
+}
+
+.rduel-count {
+  font-size: clamp(3rem, 20vw, 5rem);
+  color: var(--ink);
+}
+
+.rduel-done {
+  font-size: clamp(2.4rem, 12vw, 3.6rem);
+  color: var(--ink);
+}
+
+@keyframes rduel-strobe {
+  0%, 100% { filter: none; }
+  50% { filter: invert(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rduel-btn.locked { animation: none; }
+  .rduel-btn.flash { transition: none; }
+}

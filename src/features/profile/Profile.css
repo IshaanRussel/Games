@@ -1,0 +1,90 @@
+.me {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.me-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.me-name {
+  font-size: var(--text-xl);
+}
+
+.me-user {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.me-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card-h {
+  font-size: var(--text-md);
+  font-weight: 700;
+  font-family: var(--font-ui);
+}
+
+.cal {
+  display: flex;
+  gap: 3px;
+  justify-content: flex-end;
+  overflow-x: auto;
+  padding: 0.25rem 0;
+}
+
+.cal-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cal-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+}
+
+.cal-legend {
+  display: flex;
+  gap: 1rem;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.cal-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.cal-stats {
+  display: flex;
+  gap: 1.25rem;
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.me-signout {
+  margin-top: 0.5rem;
+  display: flex;
+  justify-content: flex-end;
+}

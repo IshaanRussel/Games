@@ -1,0 +1,34 @@
+.dlg-mask {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.dlg {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg);
+  border: var(--border) solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0.5rem 0.5rem 1rem;
+}
+
+.dlg-title {
+  font-size: var(--text-lg);
+}
+
+.dlg-body {
+  padding: 0 1rem 1rem;
+}

@@ -1,0 +1,75 @@
+/* Dots & Boxes · Notebook. Paper texture, hand-drawn strokes. */
+
+.dab-board {
+  display: block;
+  width: min(94vw, 560px);
+  height: auto; /* square viewBox */
+  margin: 0 auto;
+}
+
+.dab-dot {
+  fill: var(--ink);
+}
+
+.dab-edge {
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.dab-edge.o1 { stroke: var(--accent); }
+.dab-edge.o2 { stroke: var(--accent-2); }
+
+/* ghost preview on hover */
+.dab-edge.ghost {
+  stroke: var(--ink-2);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  opacity: 0.5;
+}
+
+/* new edge "draws in" (§10.3) */
+.dab-edge.just {
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  animation: dab-draw 260ms var(--ease) forwards;
+}
+
+/* claimed boxes: pencil wash (§10.3) */
+.dab-box {
+  opacity: 0;
+  animation: dab-fill 300ms var(--ease) forwards;
+}
+
+.dab-box.b1 { fill: color-mix(in srgb, var(--accent) 22%, var(--bg)); }
+.dab-box.b2 { fill: color-mix(in srgb, var(--accent-2) 22%, var(--bg)); }
+
+.dab-score {
+  font-family: var(--font-display);
+  font-size: 22px;
+  fill: var(--ink-2);
+}
+
+.dab-score.s1 { fill: var(--accent); }
+.dab-score.s2 { fill: var(--accent-2); }
+
+@keyframes dab-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes dab-fill {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dab-edge.just,
+  .dab-box {
+    animation: dab-fade var(--dur-2) var(--ease) forwards;
+  }
+  .dab-edge.just { stroke-dashoffset: 0; }
+}
+
+@keyframes dab-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

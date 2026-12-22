@@ -1,0 +1,48 @@
+/* Avatars are the one place rounded-full is allowed. */
+.av {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--bg-2);
+  border: var(--border) solid var(--ink);
+  color: inherit;
+  --av-tint: var(--accent);
+}
+
+.av svg {
+  width: 82%;
+  height: 82%;
+}
+
+.av svg use {
+  fill: none;
+  stroke: var(--av-tint);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the presence dot */
+.av-on,
+.av-off {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 26%;
+  height: 26%;
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+}
+
+.av-on {
+  background: var(--ok);
+}
+
+.av-off {
+  background: var(--muted);
+}

@@ -1,0 +1,127 @@
+/* Four in a Row · Candy Pop. Fat rounded frame, pill discs, bounce. */
+
+.fir-board {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(38px, 1fr));
+  gap: 6px;
+  background: var(--bg-alt);
+  border: var(--border) solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 10px;
+  max-width: min(94vw, 560px);
+  width: 100%;
+  margin: 0 auto;
+}
+
+.fir-col {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 6px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  position: relative;
+}
+
+.fir-col:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.fir-cell {
+  position: relative;
+  border-radius: 999px;
+  background: var(--bg-2);
+  border: 2px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.fir-disc {
+  width: 86%;
+  height: 86%;
+  border-radius: 50%;
+  background: var(--bg-2);
+}
+
+.fir-cell.d1 .fir-disc {
+  background: var(--accent);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+  animation: fir-drop 320ms var(--ease);
+}
+
+.fir-cell.d2 .fir-disc {
+  background: var(--accent-2);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+  animation: fir-drop 320ms var(--ease);
+}
+
+/* winning four: white ring pulse (§10.2) */
+.fir-cell.win {
+  border-color: var(--ink);
+  animation: fir-win-pulse 700ms var(--ease) infinite alternate;
+}
+
+.fir-cell.win .fir-disc {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* landing preview */
+.fir-preview {
+  position: absolute;
+  inset: 12% 18%;
+  border-radius: 50%;
+  opacity: 0.45;
+}
+
+.fir-preview.p1 { background: var(--accent); }
+.fir-preview.p2 { background: var(--accent-2); }
+
+/* full column tap: bounce the whole column (§10.2) */
+.fir-col.bounce {
+  animation: fir-col-bounce 260ms var(--ease);
+}
+
+.fir-cell.just .fir-disc {
+  animation: fir-drop 360ms var(--ease);
+}
+
+@keyframes fir-drop {
+  0% { transform: translateY(-260%); opacity: 0.4; }
+  62% { transform: translateY(6%); }
+  82% { transform: translateY(-3%); }
+  100% { transform: none; opacity: 1; }
+}
+
+@keyframes fir-col-bounce {
+  0% { transform: none; }
+  35% { transform: translateX(3px); }
+  70% { transform: translateX(-2px); }
+  100% { transform: none; }
+}
+
+@keyframes fir-win-pulse {
+  from { transform: none; }
+  to { transform: scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fir-cell.d1 .fir-disc,
+  .fir-cell.d2 .fir-disc,
+  .fir-cell.just .fir-disc {
+    animation: fir-fade var(--dur-2) var(--ease);
+  }
+  .fir-col.bounce,
+  .fir-cell.win {
+    animation: none;
+  }
+}
+
+@keyframes fir-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

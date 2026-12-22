@@ -1,0 +1,134 @@
+/* Mobile: bottom nav 56px + safe inset. Desktop ≥1024: 220px left rail,
+   content max 1200px centred. */
+.shell {
+  min-height: 100dvh;
+}
+
+.shell-main {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem 0.5rem;
+  padding-top: calc(0.5rem + env(safe-area-inset-top));
+  border-bottom: var(--border) solid var(--line);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-lg);
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 1rem calc(72px + env(safe-area-inset-bottom));
+}
+
+.bottomnav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--bg);
+  border-top: var(--border) solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 30;
+}
+
+.bn-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0.5rem 0 0.5rem;
+  min-height: 56px;
+  color: var(--muted);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+}
+
+.bn-item.on {
+  color: var(--ink);
+}
+
+.rail {
+  display: none;
+}
+
+.page-load {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50dvh;
+}
+
+@media (min-width: 1024px) {
+  .shell {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+  }
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 0.75rem;
+    border-right: var(--border) solid var(--line);
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    background: var(--bg);
+  }
+  .rail-mark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-lg);
+    color: var(--ink);
+    padding: 0.5rem 0.75rem 1rem;
+  }
+  .rail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .rail-item:hover {
+    color: var(--ink);
+    background: var(--bg-alt);
+  }
+  .rail-item.on {
+    color: var(--ink);
+    background: var(--bg-alt);
+  }
+  .bottomnav {
+    display: none;
+  }
+  .content {
+    padding-bottom: 2rem;
+  }
+  .topbar {
+    border-bottom: none;
+  }
+  .shell-main {
+    min-height: auto;
+  }
+}

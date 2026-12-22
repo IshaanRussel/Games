@@ -1,0 +1,34 @@
+/* Flappy Duel · Kiddy. */
+
+.flap-wrap {
+  position: relative;
+  width: min(94vw, 560px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.flap-cv {
+  width: 100%;
+  aspect-ratio: 10 / 15;
+  background: var(--bg);
+  border: var(--border) solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  touch-action: none;
+}
+
+.flap-hud {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+
+.flap-count {
+  color: var(--accent-2);
+  font-weight: 800;
+}

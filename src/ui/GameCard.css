@@ -1,0 +1,55 @@
+/* A game card is its own world: this block intentionally ignores the
+   app tokens and reads the skin's variables instead. Skins arrive in
+   Phase 2 (§6.2); until then cards use the base tokens. */
+.gcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  text-align: left;
+  width: 100%;
+  padding: 0.9rem;
+  border: var(--border) solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--bg-alt);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+
+.gcard:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.gcard:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gcard-glyph {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+
+.gcard-name {
+  font-weight: 700;
+  font-size: var(--text-md);
+}
+
+.gcard-blurb {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  min-height: 2.4em;
+}
+
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}

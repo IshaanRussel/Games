@@ -1,0 +1,192 @@
+/* ── skin font faces (§15 "lazy skins") ─────────────────────────
+   A @font-face downloads only when its family matches rendered text.
+   These families are referenced ONLY from --font-display/--font-ui
+   inside [data-skin] blocks, so they fetch on first game open and
+   never at initial paint. Subsets built locally (fontTools); see
+   DECISIONS.md for the stand-in mapping. */
+
+@font-face {
+  font-family: 'Skin Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/games/fonts/SkinMono.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Skin Rounded';
+  font-style: normal;
+  font-weight: 700 800;
+  font-display: swap;
+  src: url('/games/fonts/SkinRounded.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Skin Serif';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/games/fonts/SkinSerif.woff2') format('woff2');
+}
+
+/* [data-skin] overrides — the six race-game skins (§6.3).
+   Values mirror the plan table; contrast verified in contrast.test.ts. */
+
+/* ── Reaction Duel · Hazard ────────────────────────────────── */
+[data-skin='reaction-duel'] {
+  --bg: #111111;
+  --bg-alt: #1a1a1a;
+  --bg-2: #232323;
+  --ink: #ffffff;
+  --ink-2: #d8d8d8;
+  --muted: #8f8f8f;
+  --line: #333333;
+  --accent: #ffd400; /* the flash */
+  --accent-2: #ffffff;
+  --ok: #ffd400;
+  --danger: #ff5c5c;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --border: 2px;
+  --shadow: 4px 4px 0 #000;
+  --font-display: system-ui, sans-serif;
+  --font-ui: system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --dur-1: 80ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --texture: none;
+  --glow: none;
+}
+
+/* ── Snake · Dot Matrix ────────────────────────────────────── */
+[data-skin='snake'] {
+  --bg: #0a0a0a;
+  --bg-alt: #101410;
+  --bg-2: #0f1f12;
+  --ink: #00ff7f;
+  --ink-2: #00cc66;
+  --muted: #007a3d;
+  --line: #1d3a26;
+  --accent: #00ff7f;
+  --accent-2: #b7ff00;
+  --ok: #00ff7f;
+  --danger: #ff5c5c;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --border: 0px;
+  --shadow: none;
+  --font-display: 'Skin Mono', ui-monospace, monospace;
+  --font-ui: 'Skin Mono', ui-monospace, monospace;
+  --font-mono: 'Skin Mono', ui-monospace, monospace;
+  --dur-1: 60ms;
+  --ease: steps(3, jump-none);
+  --texture: crt;
+  --glow: #00ff7f;
+}
+
+/* ── 2048 Race · Swiss Minimal ─────────────────────────────── */
+[data-skin='2048-race'] {
+  --bg: #f2f0eb;
+  --bg-alt: #eceae3;
+  --bg-2: #ffffff;
+  --ink: #111111;
+  --ink-2: #4a4a4a;
+  --muted: #9a988f;
+  --line: #d8d5cc;
+  --accent: #111111;
+  --accent-2: #7c610c;
+  --accent-2-fill: #d4a017;
+  --ok: #147a5e;
+  --danger: #b3261e;
+  --radius: 2px;
+  --radius-sm: 2px;
+  --border: 1px;
+  --shadow: none;
+  --font-display: 'Inter Tight', system-ui, sans-serif;
+  --font-ui: 'Inter Tight', system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --dur-2: 120ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --texture: none;
+  --glow: none;
+}
+
+/* ── Flappy Duel · Kiddy ───────────────────────────────────── */
+[data-skin='flappy-duel'] {
+  --bg: #87dbff;
+  --bg-alt: #a5e4ff;
+  --bg-2: #ffffff;
+  --ink: #173a5e;
+  --ink-2: #1f4568;
+  --muted: #6fa3c7;
+  --line: #bfe9ff;
+  --accent: #ffd93d;
+  --accent-2: #175c28;
+  --accent-2-fill: #4cd964;
+  --ok: #175c28;
+  --danger: #e5493f;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --border: 3px;
+  --shadow: 4px 4px 0 rgba(23, 58, 94, 0.25);
+  --font-display: 'Skin Rounded', Carlito, system-ui, sans-serif;
+  --font-ui: 'Skin Rounded', Carlito, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --dur-3: 240ms;
+  --ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --texture: none;
+  --glow: none;
+}
+
+/* ── Sliding Puzzle · Wooden Toy ───────────────────────────── */
+[data-skin='sliding-puzzle'] {
+  --bg: #e8d4b0;
+  --bg-alt: #dfc79e;
+  --bg-2: #fff8e7;
+  --ink: #3e2b1a;
+  --ink-2: #6b4f36;
+  --muted: #a08768;
+  --line: #cdb490;
+  --accent: #3e2b1a;
+  --accent-2: #6e431e;
+  --accent-2-fill: #8a5a2b;
+  --ok: #4c7a3d;
+  --danger: #a33a2a;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --border: 2px;
+  --shadow: 3px 3px 0 rgba(62, 43, 26, 0.35);
+  --font-display: 'Skin Serif', ui-serif, Georgia, serif;
+  --font-ui: 'Skin Serif', ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, monospace;
+  --dur-3: 140ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --texture: paper;
+  --glow: none;
+}
+
+/* ── Space Shooter · Arcade Cabinet ────────────────────────── */
+[data-skin='space-shooter'] {
+  --bg: #0a0014;
+  --bg-alt: #12002a;
+  --bg-2: #1c0640;
+  --ink: #00e5ff;
+  --ink-2: #9adfff;
+  --muted: #4d6a8a;
+  --line: #2a1b52;
+  --accent: #ff3eb5;
+  --accent-2: #00e5ff;
+  --ok: #00e5ff;
+  --danger: #ff5c5c;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --border: 0px;
+  --shadow: none;
+  --font-display: 'Skin Mono', ui-monospace, monospace;
+  --font-ui: 'Skin Mono', ui-monospace, monospace;
+  --font-mono: 'Skin Mono', ui-monospace, monospace;
+  --dur-1: 60ms;
+  --ease: steps(2, jump-none);
+  --texture: crt;
+  --glow: #ff3eb5;
+}

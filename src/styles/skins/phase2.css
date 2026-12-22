@@ -1,0 +1,111 @@
+/* [data-skin] overrides — one file per game (§6.2). Values mirror
+   games/core/skins.ts; components only read the variables. */
+
+/* ── Tic Tac Toe · Neon Minimal ─────────────────────────────── */
+[data-skin='tic-tac-toe'] {
+  --bg: #050810;
+  --bg-alt: #0d1424;
+  --bg-2: #101b30;
+  --ink: #e8f7ee;
+  --ink-2: #9db9a8;
+  --muted: #5c7266;
+  --line: #1d2c4a;
+  --accent: #7cffb2;
+  --accent-2: #7cc8ff;
+  --ok: #7cffb2;
+  --danger: #ff7c9c;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --border: 1px;
+  --shadow: 3px 3px 0 #01040a;
+  --font-display: 'Skin Mono', ui-monospace, monospace;
+  --font-ui: 'Skin Mono', ui-monospace, monospace;
+  --font-mono: 'Skin Mono', ui-monospace, monospace;
+  --dur-1: 100ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --texture: grid;
+  --glow: #7cffb2;
+}
+
+/* ── Four in a Row · Candy Pop ──────────────────────────────── */
+[data-skin='four-in-a-row'] {
+  --bg: #ffe8f2;
+  --bg-alt: #fff5fa;
+  --bg-2: #ffffff;
+  --ink: #7a2148;
+  --ink-2: #8f5273;
+  --muted: #c99db4;
+  --line: #ffd0e3;
+  --accent: #ff7fb0;
+  --accent-2: #1f6e60;
+  --ok: #1f6e60;
+  --danger: #e5493f;
+  --radius: 22px;
+  --radius-sm: 16px;
+  --border: 3px;
+  --shadow: 4px 4px 0 #ffd0e3;
+  --font-display: 'Skin Rounded', Carlito, system-ui, sans-serif;
+  --font-ui: 'Skin Rounded', Carlito, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --dur-2: 240ms;
+  --ease: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoot for disc drops */
+  --texture: none;
+  --glow: none;
+}
+
+/* ── Dots & Boxes · Notebook ────────────────────────────────── */
+[data-skin='dots-and-boxes'] {
+  --bg: #f6efe0;
+  --bg-alt: #efe6d2;
+  --bg-2: #fdf8ec;
+  --ink: #2b4e8c;
+  --ink-2: #5c6a89;
+  --muted: #b3a98d;
+  --line: #d8cdae;
+  --accent: #2b4e8c;
+  --accent-2: #a8541c;
+  --ok: #2b4e8c;
+  --danger: #b33a3a;
+  --radius: 4px;
+  --radius-sm: 3px;
+  --border: 1px;
+  --shadow: none;
+  --font-display: 'Skin Serif', Georgia, ui-serif, serif;
+  --font-ui: 'Skin Serif', Georgia, ui-serif, serif;
+  --font-mono: ui-monospace, monospace;
+  --texture: paper;
+  --glow: none;
+}
+
+/* ── Codebreaker · Spy Terminal ─────────────────────────────── */
+[data-skin='codebreaker'] {
+  --bg: #020a04;
+  --bg-alt: #06160c;
+  --bg-2: #0a1f12;
+  --ink: #39ff6a;
+  --ink-2: #2bb352;
+  --muted: #1c6b3c;
+  --line: #103a22;
+  --accent: #39ff6a;
+  --accent-2: #ffb000;
+  --ok: #39ff6a;
+  --danger: #ff5c5c;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --border: 0px;
+  --shadow: none;
+  --font-display: 'Skin Mono', ui-monospace, monospace;
+  --font-ui: 'Skin Mono', ui-monospace, monospace;
+  --font-mono: 'Skin Mono', ui-monospace, monospace;
+  --dur-1: 60ms;
+  --ease: steps(2, jump-none);
+  --texture: crt;
+  --glow: #39ff6a;
+}
+
+/* ── shared skin extras (imported once by every entry file) ── */
+[data-skin] .tt-ic,
+[data-skin] .wordmark,
+[data-skin] .rail-mark {
+  color: var(--ink);
+}

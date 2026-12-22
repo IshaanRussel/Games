@@ -1,0 +1,94 @@
+.friends {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.fr-search {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  padding: 0.25rem 0;
+}
+
+.fr-in {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.fr-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fr-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.5rem;
+  border-radius: var(--radius-sm);
+  min-height: 56px;
+}
+
+.fr-row:hover {
+  background: var(--bg-alt);
+}
+
+.fr-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: inherit;
+  flex: 1;
+  min-width: 0;
+}
+
+.fr-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fr-name {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.fr-user {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.fr-act {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+  flex: none;
+}
+
+.fr-suggest {
+  margin-top: 0.5rem;
+  border-top: var(--border) solid var(--line);
+  padding-top: 0.75rem;
+}
+
+.fr-sug-h {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
+}

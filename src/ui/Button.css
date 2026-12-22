@@ -1,0 +1,107 @@
+/* The press interaction — §5.1. The whole tactile feel. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: var(--border) solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background: var(--bg-2);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1;
+  padding: 0 1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.btn[data-pressed='true'] {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.btn[data-block='true'] {
+  display: flex;
+  width: 100%;
+}
+
+/* sizes */
+.btn[data-size='sm'] {
+  min-height: 36px;
+  font-size: var(--text-sm);
+}
+.btn[data-size='md'] {
+  min-height: 44px;
+  font-size: var(--text-md);
+}
+
+/* variants */
+.btn[data-variant='primary'] {
+  background: var(--accent);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+[data-theme='light'] .btn[data-variant='primary'],
+[data-theme='dark'] .btn[data-variant='primary'] {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--ink);
+}
+[data-theme='dark'] .btn[data-variant='primary'] {
+  color: #0b0c0f;
+}
+[data-theme='light'] .btn[data-variant='primary'] {
+  color: #faf8f4;
+}
+
+.btn[data-variant='secondary'] {
+  background: var(--bg-2);
+  color: var(--ink);
+}
+
+.btn[data-variant='ghost'] {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.btn[data-variant='ghost']:focus-visible {
+  border-color: var(--ink);
+}
+
+.btn[data-variant='danger'] {
+  background: var(--danger);
+  border-color: var(--ink);
+}
+
+[data-theme='light'] .btn[data-variant='danger'],
+[data-theme='dark'] .btn[data-variant='danger'] {
+  color: #fff;
+}
+
+.btn[data-variant='danger']:hover {
+  background: var(--danger);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn[data-pressed='true'] {
+    transition: none;
+  }
+}

@@ -1,0 +1,142 @@
+.fp {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fp-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.fp-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fp-name {
+  font-size: var(--text-xl);
+}
+
+.fp-user {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.fp-streak {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.fp-act {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.fp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.fp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.fp-table th {
+  text-align: left;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.fp-table td {
+  padding: 0.45rem 0.5rem 0.45rem 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.fp-table tfoot td {
+  border-top: 2px solid var(--ink);
+  border-bottom: none;
+  font-weight: 700;
+}
+
+.fp-none {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.fp-recent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fp-rec {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.fp-rec:last-child {
+  border-bottom: none;
+}
+
+.fp-rec-game {
+  flex: 1;
+  color: var(--ink);
+}
+
+.fp-w {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.fp-d {
+  color: var(--ink-2);
+  font-weight: 700;
+}
+
+.fp-l {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.fp-rec-date {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.fp-danger {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+}
+
+.fp-q {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  margin-bottom: 1rem;
+}
+
+.fp-q-act {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}

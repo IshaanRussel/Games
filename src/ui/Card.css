@@ -1,0 +1,9 @@
+.card {
+  background: var(--bg-alt);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius);
+}
+
+.card-pad {
+  padding: 1rem;
+}

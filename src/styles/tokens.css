@@ -1,0 +1,65 @@
+/* Y/N — base tokens. Dark is the default. All UI reads these variables. */
+
+:root,
+[data-theme='dark'] {
+  --bg: #0b0c0f;
+  --bg-alt: #131519;
+  --bg-2: #1a1d23;
+  --ink: #f3f1ec;
+  --ink-2: #b5bac3;
+  --muted: #6f7580;
+  --line: #24272d;
+  --accent: #ff6b6b;
+  --accent-2: #35d0a5;
+  --warn: #ffc94d;
+  --danger: #ff5c5c;
+  --ok: #35d0a5;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --border: 1.5px;
+  --shadow: 2px 2px 0 var(--ink);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 280ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-ui: 'Inter Tight', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'JetBrains Mono', monospace;
+  --overlay: rgba(11, 12, 15, 0.72);
+}
+
+[data-theme='light'] {
+  --bg: #faf8f4;
+  --bg-alt: #f1eee7;
+  --bg-2: #ffffff;
+  --ink: #0e0f12;
+  --ink-2: #444850;
+  --muted: #858b94;
+  --line: #e1dcd2;
+  /* Darkened from #e5493f/#1e9e7a to pass 4.5:1 on --bg (§6.3). */
+  --accent: #c73a30;
+  --accent-2: #147a5e;
+  --warn: #8a6a1f;
+  --danger: #d43a2f;
+  --ok: #147a5e;
+  --overlay: rgba(250, 248, 244, 0.72);
+}
+
+/* Type scale (rem): 0.75 / 0.8125 / 0.9375 / 1.0625 / 1.25 / 1.625 / 2.125 */
+:root {
+  --text-2xs: 0.75rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 1ms;
+    --dur-2: 1ms;
+    --dur-3: 1ms;
+  }
+}

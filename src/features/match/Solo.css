@@ -1,0 +1,103 @@
+.solo {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.solo-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: calc(0.5rem + env(safe-area-inset-top));
+}
+
+.solo-title {
+  font-size: var(--text-xl);
+  font-family: var(--font-display);
+}
+
+.solo-vs {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-family: var(--font-ui);
+}
+
+.solo-board {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0.75rem;
+}
+
+.solo-board > * {
+  max-width: 560px;
+  width: 100%;
+}
+
+.solo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0 1rem calc(0.5rem + env(safe-area-inset-bottom));
+  border-top: var(--border) solid var(--line);
+}
+
+.solo-status {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+.solo-session {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.solo-result {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 1.5rem;
+  text-align: center;
+  animation: solo-in var(--dur-3) var(--ease);
+}
+
+.solo-word {
+  font-size: clamp(2rem, 9vw, 3rem);
+  font-family: var(--font-display);
+}
+
+.solo-score {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: var(--text-xl);
+}
+
+.solo-act {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.2rem;
+}
+
+@keyframes solo-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solo-result { animation: solo-fade var(--dur-2) var(--ease); }
+}
+
+@keyframes solo-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

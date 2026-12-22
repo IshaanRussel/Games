@@ -1,0 +1,87 @@
+.thread {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 72px - env(safe-area-inset-bottom) - 56px);
+}
+
+@media (min-width: 1024px) {
+  .thread {
+    height: calc(100dvh - 2rem);
+  }
+}
+
+.th-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.6rem;
+  border-bottom: var(--border) solid var(--line);
+}
+
+.th-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.th-name {
+  font-weight: 700;
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.th-user {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.th-scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+}
+
+.bubble {
+  max-width: 78%;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--radius);
+  border: var(--border) solid var(--line);
+  background: var(--bg-alt);
+  font-size: var(--text-md);
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.bubble.theirs {
+  align-self: flex-start;
+}
+
+.bubble.mine {
+  align-self: flex-end;
+  background: var(--bg-2);
+  border-color: var(--ink);
+}
+
+.bubble.pending {
+  opacity: 0.55;
+}
+
+.th-compose {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom));
+  border-top: var(--border) solid var(--line);
+}
+
+.th-in {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  color: var(--ink);
+  font-size: 1rem; /* no iOS zoom */
+}

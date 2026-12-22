@@ -1,0 +1,30 @@
+.seg {
+  display: inline-flex;
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius);
+  padding: 3px;
+  background: var(--bg-alt);
+  gap: 2px;
+}
+
+.seg-item {
+  border: none;
+  border-radius: calc(var(--radius) - 4px);
+  background: transparent;
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  padding: 0.45rem 1rem;
+  min-height: 36px;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+
+.seg-item[data-active='true'] {
+  background: var(--bg-2);
+  color: var(--ink);
+}
+
+.seg-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

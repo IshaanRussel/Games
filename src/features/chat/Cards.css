@@ -1,0 +1,37 @@
+.card-msg {
+  max-width: 86%;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.card-msg.mine {
+  align-self: flex-end;
+}
+
+.msg-k {
+  font-size: var(--text-2xs);
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.msg-b {
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.msg-w {
+  color: var(--ok);
+}
+
+.msg-l {
+  color: var(--danger);
+}
+
+.msg-act {
+  display: flex;
+  gap: 0.5rem;
+}

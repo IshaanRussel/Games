@@ -1,0 +1,44 @@
+.t-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.t-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.t-bg,
+.t-fg {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.t-bg {
+  stroke: var(--line);
+}
+
+.t-fg {
+  stroke: var(--ink);
+  transition: stroke-dashoffset 0.3s linear;
+}
+
+.t-num {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.t-low .t-fg {
+  stroke: var(--danger);
+}
+
+.t-low .t-num {
+  color: var(--danger);
+}
