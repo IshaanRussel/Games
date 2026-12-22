@@ -141,7 +141,14 @@ export function Profile() {
     [days, today]
   );
 
-  if (!profile) return null;
+  if (!profile) {
+    return (
+      <section className="me">
+        <h1 className="me-name">Your profile</h1>
+        <p className="page-sub">Loading your profile… If this persists, sign out and back in.</p>
+      </section>
+    );
+  }
 
   const save = async (patch: Partial<typeof profile.settings>) => {
     const settings = { ...profile.settings, ...patch };

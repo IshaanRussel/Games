@@ -43,11 +43,11 @@ const MatchScreen = lazy(() =>
 );
 
 function ScrollTop() {
-  const { pathname } = useLocation();
+  useLocation();
   if (typeof window !== 'undefined') {
     window.scrollTo(0, 0);
   }
-  return <>{pathname}</>; // reactive on route change
+  return null; // keep route changes side-effect-only; rendering pathname leaked into the page
 }
 
 export function Router() {
@@ -132,7 +132,8 @@ export function Router() {
             </Suspense>
           }
         />
-        {/* games: full-screen, own skin, no app shell (§6) */}
+        {/* Keep the app navigation available while playing and chatting. */}
+        <Route element={<AppLayout />}>
         <Route
           path="/play/:gameId"
           element={
@@ -173,6 +174,7 @@ export function Router() {
             </AuthedRoute>
           }
         />
+        </Route>
       </Routes>
     </HashRouter>
   );

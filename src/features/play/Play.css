@@ -97,6 +97,9 @@
 
 /* ── game hub ─────────────────────────────────────────────── */
 .hub {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -131,6 +134,9 @@
 }
 
 .hub-act {
+  width: 100%;
+  max-width: 520px;
+  align-self: center;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;

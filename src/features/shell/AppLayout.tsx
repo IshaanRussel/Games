@@ -13,9 +13,6 @@ export function AppLayout() {
   return (
     <div className="shell">
       <nav className="rail" aria-label="Main">
-        <span className="rail-mark" aria-hidden="true">
-          Y/N
-        </span>
         {NAV.map((n) => (
           <NavLink
             key={n.to}

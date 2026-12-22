@@ -15,16 +15,23 @@ import { GameCard } from '../../ui/GameCard';
 import './Play.css';
 
 const GLYPHS: Record<string, string> = {
-  'tic-tac-toe': '#',
-  'four-in-a-row': '◉',
-  'dots-and-boxes': '⌗',
+  'tic-tac-toe': '✕',
+  'four-in-a-row': '●',
+  'dots-and-boxes': '▦',
   codebreaker: '⌘',
+  'reaction-duel': '⚡',
+  snake: '↝',
+  'sliding-puzzle': '▧',
+  'flappy-duel': '⌁',
+  '2048-race': '²',
+  'space-shooter': '✦',
 };
 
 /* Play (/) — the arcade entry: waiting-on-you card + your-turn row +
    the game grid, each card a mini-window into its own world (§12.1). */
 export function Play() {
   const profile = useSessionStore((s) => s.profile);
+  const go = useNavigate();
   const me = myId();
 
   const waiting = useQuery({
@@ -107,20 +114,15 @@ export function Play() {
 
       <div className="play-grid">
         {GAMES.map((g) => (
-          <Link
-            key={g.meta.id}
-            to={`/play/${g.meta.id}`}
-            className="play-card-link"
-            aria-label={g.meta.title}
-          >
+          <div key={g.meta.id} className="play-card-link">
             <GameCard
               title={g.meta.title}
               blurb={g.meta.blurb}
-              glyph={GLYPHS[g.meta.id] ?? '?'}
+              glyph={GLYPHS[g.meta.id] ?? '•'}
               skinId={g.meta.skinId}
-              onOpen={() => undefined}
+              onOpen={() => go(`/play/${g.meta.id}`)}
             />
-          </Link>
+          </div>
         ))}
       </div>
     </section>
