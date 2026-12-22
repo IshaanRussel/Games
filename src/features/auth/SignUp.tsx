@@ -11,6 +11,7 @@ import { Avatar } from '../../ui/Avatar';
 import { AVATAR_PATHS } from '../../ui/icons/Sprite';
 import './Auth.css';
 import './SignUp.css';
+import { pushToast } from '../../ui/Toast';
 
 const usernameRE = /^[a-z0-9_]{3,16}$/;
 
@@ -100,13 +101,20 @@ export function SignUp() {
       options: { data: { username, display_name: display, avatar_id: avChar, avatar_color: avColor } },
     });
     if (error) {
-      netError(error, 'sign up');
+      const message = error.message.toLowerCase();
       setBusy(false);
+      if (message.includes('already') || message.includes('registered')) {
+        pushToast('That email already has an account. Please sign in.');
+        go('/sign-in', { replace: true });
+      } else {
+        netError(error, 'sign up');
+      }
       return;
     }
     if (!data.session) {
-      netError(new Error('no session'), 'sign up');
       setBusy(false);
+      pushToast('Check your email to confirm your account, then sign in.');
+      go('/sign-in', { replace: true });
       return;
     }
     const uid = data.user?.id as string;
