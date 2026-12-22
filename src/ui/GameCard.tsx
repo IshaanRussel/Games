@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Flame } from './icons/Icon';
 import './GameCard.css';
 /* The Play grid card: a mini-window into the game's own world. The
@@ -6,13 +7,13 @@ import './GameCard.css';
 export function GameCard({
   title,
   blurb,
-  glyph,
+  icon,
   skinId,
   onOpen,
 }: {
   title: string;
   blurb: string;
-  glyph: string; // single character, display font
+  icon: ReactNode; // hand-drawn GameIcon emblem, not a font glyph
   skinId: string;
   onOpen: () => void;
 }) {
@@ -24,7 +25,7 @@ export function GameCard({
       onClick={onOpen}
     >
       <span className="gcard-glyph" aria-hidden="true">
-        {glyph}
+        {icon}
       </span>
       <span className="gcard-name">{title}</span>
       <span className="gcard-blurb">{blurb}</span>

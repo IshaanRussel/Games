@@ -11,21 +11,12 @@ import { netError } from '../../lib/net';
 import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
 import { Flame } from '../../ui/icons/Icon';
+import { GameIcon } from '../../ui/icons/GameIcon';
 import { GameCard } from '../../ui/GameCard';
 import './Play.css';
 
-const GLYPHS: Record<string, string> = {
-  'tic-tac-toe': '✕',
-  'four-in-a-row': '●',
-  'dots-and-boxes': '▦',
-  codebreaker: '⌘',
-  'reaction-duel': '⚡',
-  snake: '↝',
-  'sliding-puzzle': '▧',
-  'flappy-duel': '⌁',
-  '2048-race': '²',
-  'space-shooter': '✦',
-};
+/* No text glyphs on the game cards — each game gets a hand-drawn
+   GameIcon emblem (custom SVG, no emoji, no font characters). */
 
 /* Play (/) — the arcade entry: waiting-on-you card + your-turn row +
    the game grid, each card a mini-window into its own world (§12.1). */
@@ -118,7 +109,7 @@ export function Play() {
             <GameCard
               title={g.meta.title}
               blurb={g.meta.blurb}
-              glyph={GLYPHS[g.meta.id] ?? '•'}
+              icon={<GameIcon id={g.meta.id} size={34} />}
               skinId={g.meta.skinId}
               onOpen={() => go(`/play/${g.meta.id}`)}
             />

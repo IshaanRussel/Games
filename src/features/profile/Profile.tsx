@@ -135,6 +135,19 @@ export function Profile() {
   const [haptics, setHaptics] = useState(profile?.settings?.haptics ?? true);
   const [motion, setMotion] = useState(profile?.settings?.motion ?? 'auto');
   const { data: days = [] } = useActivity();
+
+  /* Friends count in the header. Own cache key: the /friends page caches a
+     heavier row under qk.friends(), a plain count here must not fight it. */
+  const friendCount = useQuery<number>({
+    queryKey: ['friends', 'count'],
+    enabled: !!profile,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('my_friends');
+      if (error) return 0;
+      return (data ?? []).length;
+    },
+  });
+
   const today = new Date().toISOString().slice(0, 10);
   const { current, best } = useMemo(
     () => computeStreaks(days, today),
@@ -145,7 +158,23 @@ export function Profile() {
     return (
       <section className="me">
         <h1 className="me-name">Your profile</h1>
-        <p className="page-sub">Loading your profile… If this persists, sign out and back in.</p>
+        <p className="page-sub">
+          Your profile row is missing in the database. This heals itself
+          once the SQL from supabase/migrations/0008 is applied — or press
+          retry below if it was a hiccup.
+        </p>
+        <div className="me-retry">
+          <Button onClick={() => void refreshProfile()}>Retry</Button>
+          <Button
+            variant="ghost"
+            onClick={async () => {
+              await sessionStore.signOut();
+              window.location.hash = '#/sign-in';
+            }}
+          >
+            Sign out
+          </Button>
+        </div>
       </section>
     );
   }
@@ -175,6 +204,9 @@ export function Profile() {
         <div>
           <h1 className="me-name">{profile.display_name}</h1>
           <p className="me-user num">@{profile.username}</p>
+          <p className="me-friends num">
+            {friendCount.data ?? 0} friend{(friendCount.data ?? 0) === 1 ? '' : 's'}
+          </p>
         </div>
       </header>
 

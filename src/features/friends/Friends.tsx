@@ -246,10 +246,7 @@ export function Friends() {
           { value: 'friends', label: 'Friends' },
           {
             value: 'requests',
-            label:
-              'Requests' + requests.data?.length
-                ? ` (${requests.data?.length})`
-                : '',
+            label: `Requests${requests.data?.length ? ` (${requests.data.length})` : ''}`,
           },
         ]}
         value={tab}

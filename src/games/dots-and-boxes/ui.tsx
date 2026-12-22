@@ -21,13 +21,18 @@ const PAD = 26; // px padding inside the svg viewBox
 
 export function DabBoard({ state, myTurn, me, onMove, lastAction }: DabBoardProps) {
   const [hover, setHover] = useState<string | null>(null);
+
+  /* NOTE: `key` must be declared BEFORE the useMemo — the memo factory
+     runs synchronously on the first render, and a const referenced from
+     it before its declaration is a TDZ ReferenceError that unmounts the
+     whole React tree (the "black screen on play" bug). */
+  const key = (e: Edge) => `${e.kind}${e.c}-${e.r}`;
+
   const legalEdges = useMemo(() => {
     const s = new Set<string>();
     if (myTurn) for (const e of dab.legal(state, me)) s.add(key(e));
     return s;
   }, [state, myTurn, me]);
-
-  const key = (e: Edge) => `${e.kind}${e.c}-${e.r}`;
 
   const cell = 96; // distance between dots in viewBox units
   const size = PAD * 2 + cell * (DOT - 1);

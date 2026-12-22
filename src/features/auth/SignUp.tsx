@@ -95,41 +95,63 @@ export function SignUp() {
     e.preventDefault();
     setBusy(true);
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    const { data, error } = await supabase.auth.signUp({
+    let { data, error } = await supabase.auth.signUp({
       email,
       password: pw,
       options: { data: { username, display_name: display, avatar_id: avChar, avatar_color: avColor } },
     });
+
+    /* "User already registered": the auth account exists — usually an
+       earlier attempt whose profile row failed to save. Try to sign
+       straight in with the same credentials so the user lands in the
+       app without touching the login screen. */
     if (error) {
-      const message = error.message.toLowerCase();
-      setBusy(false);
-      if (message.includes('already') || message.includes('registered')) {
-        pushToast('That email already has an account. Please sign in.');
-        go('/sign-in', { replace: true });
+      const m = error.message.toLowerCase();
+      if (m.includes('already') || m.includes('registered')) {
+        const signIn = await supabase.auth.signInWithPassword({ email, password: pw });
+        if (!signIn.error && signIn.data.session) {
+          data = signIn.data;
+          error = null;
+        } else {
+          pushToast('That email already has an account. Sign in with its password.');
+          setBusy(false);
+          go('/sign-in', { replace: true, state: { email } });
+          return;
+        }
       } else {
         netError(error, 'sign up');
+        setBusy(false);
+        return;
       }
-      return;
     }
+
+    /* Email confirmation on: no session yet. Send them to login with the
+       email prefilled. */
     if (!data.session) {
-      setBusy(false);
       pushToast('Check your email to confirm your account, then sign in.');
-      go('/sign-in', { replace: true });
-      return;
-    }
-    const uid = data.user?.id as string;
-    const { error: perr } = await supabase.from('profiles').insert({
-      id: uid,
-      username,
-      display_name: display.trim().slice(0, 20),
-      avatar_id: avChar,
-      avatar_color: avColor,
-      timezone,
-    });    if (perr) {
-      netError(perr, 'create profile');
       setBusy(false);
+      go('/sign-in', { replace: true, state: { email } });
       return;
     }
+
+    /* Auto-authenticated. Save the profile row, but NEVER block on it:
+       if the insert is rejected (trigger already made the row, or the
+       insert policy is still missing), the session store self-heals the
+       row on the next load. */
+    const uid = data.user?.id as string;
+    const { error: perr } = await supabase.from('profiles').upsert(
+      {
+        id: uid,
+        username,
+        display_name: display.trim().slice(0, 20),
+        avatar_id: avChar,
+        avatar_color: avColor,
+        timezone,
+      },
+      { onConflict: 'id' }
+    );
+    if (perr) console.warn('profile insert deferred (self-heal will retry):', perr);
+
     await init();
     setBusy(false);
     go('/', { replace: true });

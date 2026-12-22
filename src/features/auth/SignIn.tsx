@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { netError } from '../../lib/net';
 import { sessionStore } from './useSessionStore';
@@ -11,7 +11,9 @@ import './Auth.css';
 export function SignIn() {
   const go = useNavigate();
   const init = sessionStore.init;
-  const [email, setEmail] = useState('');
+  /* Prefilled by /sign-up when it forwards an existing email here. */
+  const forwarded = (useLocation().state ?? {}) as { email?: string };
+  const [email, setEmail] = useState(forwarded.email ?? '');
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState(false);
 

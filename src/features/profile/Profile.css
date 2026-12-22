@@ -19,6 +19,16 @@
   font-size: var(--text-sm);
 }
 
+.me-friends {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.me-retry {
+  display: flex;
+  gap: 0.6rem;
+}
+
 .me-card {
   display: flex;
   flex-direction: column;

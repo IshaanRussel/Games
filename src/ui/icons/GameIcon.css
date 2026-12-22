@@ -1,0 +1,39 @@
+/* GameIcon styles — same stroke rules as the UI icon set (24×24, 1.5px
+   stroke, currentColor), plus filled marks and tile numerals. */
+.game-ic {
+  display: inline-block;
+  flex: none;
+  color: inherit;
+}
+
+.game-ic svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.game-ic svg path,
+.game-ic svg circle,
+.game-ic svg rect,
+.game-ic svg line,
+.game-ic svg polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.game-ic svg [data-fill] {
+  fill: currentColor;
+  stroke: none;
+}
+
+.game-ic svg text {
+  fill: currentColor;
+  stroke: none;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 4.4px;
+  font-weight: 700;
+  text-anchor: middle;
+}

@@ -5,6 +5,7 @@ import { Toasts } from './ui/Toast';
 import { sessionStore } from './features/auth/useSessionStore';
 import { initOnGesture } from './lib/sound';
 import { startPresence, stopPresence } from './lib/presence';
+import { ErrorBoundary } from './features/shell/ErrorBoundary';
 
 export default function App() {
   useEffect(() => {
@@ -33,7 +34,9 @@ export default function App() {
   return (
     <>
       <Sprite />
-      <Router />
+      <ErrorBoundary>
+        <Router />
+      </ErrorBoundary>
       <Toasts />
     </>
   );

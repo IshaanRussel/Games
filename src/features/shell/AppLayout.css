@@ -72,6 +72,138 @@
   display: none;
 }
 
+/* ── online friends in the rail ─────────────────────────────────── */
+.rail-friends {
+  display: none;
+}
+
+.rail-friends-h {
+  margin: 1rem 0 0.25rem;
+  padding: 0 0.75rem;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rail-friends-none {
+  padding: 0 0.75rem;
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+
+.rail-friend {
+  position: relative;
+}
+
+.rail-friend-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.4rem 0.75rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.rail-friend-btn:hover,
+.rail-friend-btn.on {
+  color: var(--ink);
+  background: var(--bg-alt);
+}
+
+.rail-friend-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the popup: opens to the right of the name, at the row's height */
+.rflyout-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+}
+
+.rflyout {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 10px);
+  z-index: 40;
+  min-width: 168px;
+  padding: 0.45rem;
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.rflyout-act {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+}
+
+.rf-act {
+  padding: 0.45rem 0.5rem;
+  border: var(--border) solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rf-act:hover,
+.rf-act.on {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.rflyout-games {
+  margin: 0.45rem 0 0;
+  padding: 0.25rem 0 0;
+  border-top: var(--border) solid var(--line);
+  list-style: none;
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+
+.rflyout-games button {
+  display: block;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rflyout-games button:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--bg-alt);
+}
+
+.rflyout-games button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
 .page-load {
   display: flex;
   align-items: center;
@@ -84,6 +216,10 @@
     display: grid;
     grid-template-columns: 220px 1fr;
   }
+  .rail-friends {
+    display: block;
+    margin-top: 1rem;
+  }
   .rail {
     display: flex;
     flex-direction: column;
@@ -94,6 +230,7 @@
     top: 0;
     height: 100dvh;
     background: var(--bg);
+    overflow-y: auto; /* the friends list can outgrow the viewport */
   }
   .rail-mark {
     font-family: var(--font-display);

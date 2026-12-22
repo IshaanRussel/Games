@@ -28,10 +28,13 @@
 }
 
 .gcard-glyph {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--text-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
   line-height: 1;
+  color: var(--ink);
 }
 
 .gcard-name {
