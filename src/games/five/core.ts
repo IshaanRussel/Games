@@ -77,9 +77,11 @@ export const five: RaceGame<FiveSim> = {
   init(seed: number): FiveSim {
     /* answerIdx is resolved by the ui (it knows the list length);
        the sim stores it once the first run starts. init gets seed
-       only, so ui patches answerIdx via a synthetic first press. */
+       only, so ui patches answerIdx via a synthetic first press.
+       The constant tracks five-answers.txt (3688 words); the ui's
+       `% answers.length` keeps both sides on the same word. */
     return {
-      answerIdx: answerIndexFor(seed, 3635),
+      answerIdx: answerIndexFor(seed, 3688),
       guesses: [],
       letters: {},
       current: '',
@@ -148,4 +150,44 @@ export function submitGuess(
     solved,
     dead: solved || guesses.length >= MAX_GUESSES,
   };
+}
+
+/* ── Hard mode (Wordle rules): every revealed hint must be reused ──
+     1. a green (m2) letter must be played in the same position again;
+     2. an amber (m1) letter must appear somewhere in the guess
+        (a green of the same letter already satisfies it).
+     Returns the first failing constraint as a human hint, or null when
+     the guess is legal. Normal mode ignores this entirely. */
+export function hardModeViolation(
+  guess: string,
+  prior: FiveGuess[]
+): string | null {
+  if (guess.length !== WORD_LEN) return null;
+  /* greens: position-locked */
+  const locked: (string | null)[] = new Array(WORD_LEN).fill(null);
+  for (const g of prior) {
+    for (let i = 0; i < WORD_LEN; i++) {
+      if (g.marks[i] === 2) locked[i] = g.word[i]!;
+    }
+  }
+  for (let i = 0; i < WORD_LEN; i++) {
+    const need = locked[i];
+    if (need !== undefined && need !== null && guess[i] !== need) {
+      return `${need.toUpperCase()} must stay in spot ${i + 1}`;
+    }
+  }
+  /* ambers: each distinct ambered letter must be included */
+  const ambers = new Set<string>();
+  for (const g of prior) {
+    for (let i = 0; i < WORD_LEN; i++) {
+      if (g.marks[i] === 1) ambers.add(g.word[i]!);
+    }
+  }
+  const have = new Set<string>(guess.split(''));
+  for (const ch of ambers) {
+    if (!have.has(ch)) {
+      return `${ch.toUpperCase()} must be in the word`;
+    }
+  }
+  return null;
 }

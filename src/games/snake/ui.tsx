@@ -193,31 +193,50 @@ function draw(ctx: CanvasRenderingContext2D, sim: SnakeSim, tMs: number) {
   //    whole board sizes). Around the wrap the body simply glides out
   //    one edge and in the opposite edge in the same frame — no seam
   //    freeze, no teleport, no stuck edge artifacts. ──
+  //
+  // The whole body is first chain-unwrapped into ONE continuous
+  // coordinate space: the head is re-expressed relative to the neck
+  // (so after crossing an edge it keeps gliding OUT on the side it
+  // actually exited), and every following cell is re-expressed as the
+  // representative nearest the cell before it. Without this the head
+  // point jumped to the opposite edge the instant it wrapped while the
+  // neck stayed on the exit edge — the polyline between them drew a
+  // full-board band across that row/column until the wrap completed.
   const p = sim.sub / SNAKE_MOVE_EVERY;
   const [dvx, dvy] = DIRV[sim.dir];
-  const pts: { x: number; y: number }[] = [];
+  const halfW = SNAKE_W / 2;
+  const halfH = SNAKE_H / 2;
+  const uPts: [number, number][] = [];
   for (let i = 0; i < sim.snake.length; i++) {
-    const [x, y] = sim.snake[i]!;
-    let tx: number;
-    let ty: number;
+    let x = sim.snake[i]![0];
+    let y = sim.snake[i]![1];
     if (i === 0) {
-      // the head extends one cell along the heading (may be -1 or W
-      // during a wrap — that is the continuous path, not a seam)
-      tx = x + dvx;
-      ty = y + dvy;
+      if (sim.snake.length > 1) {
+        const neckX = sim.snake[1]![0];
+        const neckY = sim.snake[1]![1];
+        if (x - neckX > halfW) x -= SNAKE_W;
+        else if (neckX - x > halfW) x += SNAKE_W;
+        if (y - neckY > halfH) y -= SNAKE_H;
+        else if (neckY - y > halfH) y += SNAKE_H;
+      }
     } else {
-      // each body segment slides toward the cell the segment ahead of
-      // it occupies now — unwrapped to the representative at most one
-      // cell away, so the motion is continuous across the wrap
-      tx = sim.snake[i - 1]![0]!;
-      ty = sim.snake[i - 1]![1]!;
-      if (tx - x > SNAKE_W / 2) tx -= SNAKE_W;
-      else if (x - tx > SNAKE_W / 2) tx += SNAKE_W;
-      if (ty - y > SNAKE_H / 2) ty -= SNAKE_H;
-      else if (y - ty > SNAKE_H / 2) ty += SNAKE_H;
+      const prevX = uPts[i - 1]![0];
+      const prevY = uPts[i - 1]![1];
+      if (x - prevX > halfW) x -= SNAKE_W;
+      else if (prevX - x > halfW) x += SNAKE_W;
+      if (y - prevY > halfH) y -= SNAKE_H;
+      else if (prevY - y > halfH) y += SNAKE_H;
     }
-    pts.push({ x: px(x + (tx - x) * p), y: py(y + (ty - y) * p) });
+    uPts.push([x, y]);
   }
+  const pts: { x: number; y: number }[] = uPts.map(([x, y], i) => {
+    // head extends along the heading; body segments slide toward the
+    // cell the segment ahead of it occupies now — all in the same
+    // continuous space, so no stroke can span the board
+    const tx = i === 0 ? x + dvx : uPts[i - 1]![0];
+    const ty = i === 0 ? y + dvy : uPts[i - 1]![1];
+    return { x: px(x + (tx - x) * p), y: py(y + (ty - y) * p) };
+  });
 
   const strokePoly = (f: { x: number; y: number }[], width: number, color: string) => {
     if (f.length === 1) {

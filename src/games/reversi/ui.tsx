@@ -5,7 +5,48 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { reversi, type Cell, type RevMove, type RevState } from './core';
 import { play as sfx, buzz } from '../../lib/sound';
+import { Dialog } from '../../ui/Dialog';
 import './rev.css';
+
+/* the explainer demo: one row of cells showing the sandwich rule.
+   Pressing play places the disc and flips the bracketed run. */
+function FlipDemo() {
+  const [played, setPlayed] = useState(false);
+  /* [empty-place, theirs, theirs, theirs, mine-anchor] */
+  const cells = played ? ['mine', 'mine', 'mine', 'mine', 'mine'] : ['place', 'theirs', 'theirs', 'theirs', 'mine'];
+  return (
+    <div className="rev-demo">
+      <div className="rev-demo-row">
+        {cells.map((c, i) => (
+          <span
+            key={i}
+            className={`rev-demo-cell ${c}${
+              c === 'mine' && played && i > 0 && i < 4 ? ' flipping' : ''
+            }`}
+            style={{ transitionDelay: played ? `${(i - 1) * 160}ms` : '0ms' }}
+          >
+            {c === 'place' && !played ? '·' : ''}
+          </span>
+        ))}
+      </div>
+      <div className="rev-demo-cap">
+        {played
+          ? 'every disc between your new one and your old one flips'
+          : 'place here — the three pale discs are sandwiched'}
+      </div>
+      <button
+        type="button"
+        className="rev-demo-btn"
+        onClick={() => {
+          setPlayed(!played);
+          sfx('hit');
+        }}
+      >
+        {played ? 'Reset' : 'Show the flip'}
+      </button>
+    </div>
+  );
+}
 
 export function ReversiBoard({
   state,
@@ -27,6 +68,9 @@ export function ReversiBoard({
   }, [state, myTurn, me]);
 
   const [counts, setCounts] = useState<[number, number]>([2, 2]);
+  /* the rules explainer — Reversi's mass flips confuse everyone the
+     first time, so the board carries its own tutor */
+  const [helpOpen, setHelpOpen] = useState(false);
   useEffect(() => {
     let p1 = 0;
     let p2 = 0;
@@ -95,11 +139,52 @@ export function ReversiBoard({
         </span>
         <span className="rev-turn">
           {myTurn ? 'your move' : 'their move'}
+          <button
+            type="button"
+            className="rev-help"
+            onClick={() => setHelpOpen(true)}
+            aria-label="How Reversi works"
+          >
+            ?
+          </button>
         </span>
         <span className="rev-count p2 num">
           {counts[1]} <i className="rev-dot d2" />
         </span>
       </div>
+
+      {helpOpen && (
+        <Dialog
+          open
+          title="How Reversi works"
+          onClose={() => setHelpOpen(false)}
+        >
+          <div className="rev-help-body">
+            <ol className="rev-help-steps">
+              <li>
+                Place a disc so that a <b>straight run of their discs</b> —
+                one or more — is <b>sandwiched</b> between the disc you
+                place and one of your discs already on the board.
+              </li>
+              <li>
+                The whole sandwiched run flips to your colour — and a
+                single placement flips <b>every sandwich at once</b>, in
+                all eight directions (left-right, up-down, both
+                diagonals). That is why one move can seem to flip whole
+                rows of theirs back to yours.
+              </li>
+              <li>
+                The small dots mark the squares where a legal sandwich
+                exists right now. No legal move? The turn passes.
+              </li>
+              <li>
+                Board full (or both stuck): the <b>most discs</b> wins.
+              </li>
+            </ol>
+            <FlipDemo />
+          </div>
+        </Dialog>
+      )}
       <div className="rev-board" role="grid" aria-label="Reversi board">
         {cells}
       </div>

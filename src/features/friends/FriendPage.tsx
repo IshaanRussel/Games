@@ -6,6 +6,8 @@ import { qk } from '../../lib/queries';
 import { netError } from '../../lib/net';
 import { isOnline } from '../../lib/presence';
 import { myId } from '../../lib/session';
+import { openDmWith } from '../../lib/dm';
+import { GAMES } from '../../games/core/registry';
 import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
@@ -31,24 +33,19 @@ interface RecentMatch {
   result: { winner: string | null };
 }
 
-const GAME_NAMES: Record<string, string> = {
-  'tic-tac-toe': 'Tic Tac Toe',
-  'four-in-a-row': 'Four in a Row',
-  'dots-and-boxes': 'Dots & Boxes',
-  codebreaker: 'Codebreaker',
-  'flappy-duel': 'Flappy Duel',
-  snake: 'Snake',
-  '2048-race': '2048 Race',
-  'reaction-duel': 'Reaction Duel',
-  'sliding-puzzle': 'Sliding Puzzle',
-  'space-shooter': 'Space Shooter',
-};
+/* every hub game can be challenged to a friend — names come from the
+   registry so new games appear automatically */
+const GAME_NAMES: Record<string, string> = Object.fromEntries(
+  GAMES.map((g) => [g.meta.id, g.meta.title])
+);
 
 export function FriendPage() {
   const { username } = useParams();
   const me = myId();
   const go = useNavigate();
   const [confirm, setConfirm] = useState<null | 'remove' | 'block'>(null);
+  const [picking, setPicking] = useState(false); // the challenge game picker
+  const [challenging, setChallenging] = useState<string | null>(null);
 
   const profile = useQuery({
     queryKey: qk.profile(username ?? ''),
@@ -131,9 +128,30 @@ export function FriendPage() {
     );
   }
 
-  const openDm = () => {
-    const tid = `dm:${[me!, friend.id].sort().join(':')}`;
-    go(`/chat/${encodeURIComponent(tid)}`);
+  const openDm = async () => {
+    if (!me || !friend) return;
+    await openDmWith(me, friend.id, go);
+  };
+
+  /* challenge: create a friend match — the invite card lands in the
+     DM, the friend gets a Y/N screen, and we jump straight to the
+     match to wait for them. */
+  const challenge = async (gameId: string) => {
+    if (!friend) return;
+    setPicking(false);
+    setChallenging(gameId);
+    const { data, error } = await supabase.rpc('create_match', {
+      p_game: gameId,
+      p_mode: 'friend',
+      p_guest: friend.id,
+    });
+    setChallenging(null);
+    if (error || !data) {
+      netError(error, 'create match');
+      return;
+    }
+    pushToast('Invite sent — waiting for them.');
+    go(`/match/${data as string}`);
   };
 
   const rows = (h2h.data ?? []).slice(0, 10);
@@ -162,13 +180,38 @@ export function FriendPage() {
       </header>
 
       <div className="fp-act">
-        <Button variant="primary" onClick={openDm}>
+        <Button variant="primary" onClick={() => void openDm()}>
           Message
         </Button>
-        <Button onClick={() => pushToast('Games arrive in Phase 2.')}>
-          Challenge
+        <Button onClick={() => setPicking(true)} disabled={challenging !== null}>
+          {challenging ? 'Sending…' : 'Challenge'}
         </Button>
       </div>
+
+      {picking && (
+        <Dialog
+          open
+          title="Challenge to what?"
+          onClose={() => setPicking(false)}
+        >
+          <ul className="fp-games">
+            {GAMES.map((g) => (
+              <li key={g.meta.id}>
+                <button
+                  type="button"
+                  disabled={challenging !== null}
+                  onClick={() => void challenge(g.meta.id)}
+                >
+                  <span className="fp-game-name">{g.meta.title}</span>
+                  <span className="fp-game-kind num">
+                    {g.meta.archetype === 'race' ? 'race' : 'turns'}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Dialog>
+      )}
 
       <Card className="fp-card">
         <h2 className="card-h">Head to head</h2>

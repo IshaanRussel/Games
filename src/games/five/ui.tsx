@@ -7,12 +7,26 @@
    input is turn-based, not 60 Hz — and onFinish fires manually. */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { five, typeLetter, backspace, submitGuess, type FiveSim } from './core';
+import {
+  five, typeLetter, backspace, submitGuess, hardModeViolation,
+  type FiveSim,
+} from './core';
 import { play as sfx, buzz } from '../../lib/sound';
 import './five.css';
 
 const ROWS = 6;
 const LEN = 5;
+
+type Mode = 'normal' | 'hard';
+const MODE_STORE = 'yn.five.mode';
+function loadMode(): Mode {
+  try {
+    const v = localStorage.getItem(MODE_STORE);
+    return v === 'hard' ? 'hard' : 'normal';
+  } catch {
+    return 'normal';
+  }
+}
 
 const KEYS: string[][] = [
   ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
@@ -35,6 +49,22 @@ function assetUrl(path: string): string {
 }
 async function loadLists(): Promise<WordLists> {
   if (listsCache) return listsCache;
+  /* localStorage cache: the lists only change when the app ships a new
+     word file, so a version key keeps them fresh and saves two
+     network fetches on every repeat play (§15). */
+  const CACHE_KEY = 'yn.five.words.v2';
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { a: string[]; g: string[] };
+      if (parsed.a.length > 3000 && parsed.g.length > 10000) {
+        listsCache = { answers: parsed.a, guesses: new Set(parsed.g) };
+        return listsCache;
+      }
+    }
+  } catch {
+    /* private mode / quota — just fetch */
+  }
   const [a, g] = await Promise.all([
     fetch(assetUrl('words/five-answers.txt')).then((r) => {
       if (!r.ok) throw new Error(`answers list ${r.status}`);
@@ -51,6 +81,17 @@ async function loadLists(): Promise<WordLists> {
   };
   if (listsCache.answers.length === 0) {
     throw new Error('empty answers list');
+  }
+  try {
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({
+        a: listsCache.answers,
+        g: [...listsCache.guesses],
+      })
+    );
+  } catch {
+    /* quota exceeded — cache is best-effort */
   }
   return listsCache;
 }
@@ -73,10 +114,19 @@ export default function FiveGame({
   const startedAt = useRef(Date.now());
   const [lists, setLists] = useState<WordLists | null>(null);
   const [listErr, setListErr] = useState(false);
+  /* Normal: any guess goes. Hard: revealed hints must be reused
+     (greens stay in place, ambers included). Persisted per device. */
+  const [mode, setMode] = useState<Mode>(loadMode);
+  const [modeErr, setModeErr] = useState<string | null>(null);
+  /* the end-of-run reveal: shows the answer on a win or a loss (and
+     dismisses with OK; the solo/match result card follows after) */
+  const [reveal, setReveal] = useState(false);
 
   useEffect(() => {
     simRef.current = five.init(seed);
     setDraft('');
+    setReveal(false);
+    setModeErr(null);
     doneRef.current = false;
     startedAt.current = Date.now();
     rerender();
@@ -96,6 +146,14 @@ export default function FiveGame({
       alive = false;
     };
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MODE_STORE, mode);
+    } catch {
+      /* private mode */
+    }
+  }, [mode]);
 
   const sim = simRef.current;
   const answer = useMemo(() => {
@@ -154,10 +212,23 @@ export default function FiveGame({
       buzz(30);
       return;
     }
+    /* hard mode: reuse what the run revealed — greens in place,
+       ambers included. Normal ignores this entirely. */
+    if (mode === 'hard') {
+      const why = hardModeViolation(word, s.guesses);
+      if (why) {
+        setModeErr(why);
+        sfx('error');
+        buzz(30);
+        return;
+      }
+    }
+    setModeErr(null);
     const next = submitGuess(s, answer, word);
     simRef.current = next;
     setDraft('');
     rerender();
+    if (next.dead) setReveal(true);
     maybeFinish(next);
   };
 
@@ -219,6 +290,31 @@ export default function FiveGame({
                 : 'stamp a five-letter word'}
         </span>
       </div>
+      {/* mode picker: Normal lets any guess through; Hard forces the
+          revealed hints to be reused. Choice persists per device. */}
+      <div className="five-mode" role="group" aria-label="Game mode">
+        {(['normal', 'hard'] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            className={`five-mode-btn${mode === m ? ' on' : ''}`}
+            aria-pressed={mode === m}
+            onClick={() => {
+              setMode(m);
+              setModeErr(null);
+            }}
+          >
+            {m === 'normal' ? 'Normal' : 'Hard'}
+          </button>
+        ))}
+        <span className="five-mode-hint">
+          {mode === 'hard'
+            ? 'hard: revealed letters must be reused'
+            : 'normal: any word goes'}
+        </span>
+      </div>
+      {modeErr ? <p className="five-mode-err" role="alert">{modeErr}</p> : null}
+
       <div className="five-board" role="grid" aria-label="Five board">
         {rows}
       </div>
@@ -251,6 +347,29 @@ export default function FiveGame({
           </div>
         ))}
       </div>
+
+      {/* the run is over — say what the word actually was. On a win it
+          reads "Solved in N · Xs" (a real solve, not a time-up); on a
+          loss, it simply reveals the answer. It rides ABOVE the solo
+          result card, and OK hands over to it. */}
+      {reveal && answer ? (
+        <div className="five-reveal" role="alertdialog" aria-label="Run over">
+          <div className="five-reveal-card">
+            <h2 className="five-reveal-h">
+              {sim.solved ? 'Solved' : 'Out of guesses'}
+            </h2>
+            <p className="five-reveal-word num">{answer.toUpperCase()}</p>
+            <p className="five-reveal-sub">
+              {sim.solved
+                ? `in ${sim.guesses.length} · ${((Date.now() - startedAt.current) / 1000).toFixed(1)}s`
+                : 'the word was'}
+            </p>
+            <button type="button" className="five-reveal-ok" onClick={() => setReveal(false)}>
+              OK
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

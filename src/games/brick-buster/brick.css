@@ -10,9 +10,9 @@
 }
 
 .brick-cv {
-  width: min(94vw, 460px);
-  /* leave room for hud on short viewports */
-  width: min(94vw, 460px, calc(64svh * 5 / 7));
+  /* leave room for the hud, the launch pill AND the app tab bar on
+     short viewports (the solo screen rides inside AppLayout) */
+  width: min(94vw, 460px, calc((100svh - 330px) * 5 / 7));
   aspect-ratio: 5 / 7; /* 100×140 world */
   margin: 0 auto;
   background: #ffe4c4;
@@ -53,4 +53,36 @@
 .brick-note {
   color: var(--muted);
   font-size: var(--text-sm);
+}
+
+/* the launch pill: shown under the canvas while a ball waits on the
+   paddle — a guaranteed DOM path to launch, whatever the device */
+.brick-launch {
+  display: block;
+  width: min(60%, 240px);
+  margin: 0.35rem auto 0;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  border: 2px solid #8b5a3c;
+  background: #e8a54e;
+  color: #3d2415;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(139, 90, 60, 0.3);
+  animation: brick-launch-pulse 1.1s ease-in-out infinite;
+}
+
+.brick-launch:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+@keyframes brick-launch-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brick-launch { animation: none; }
 }

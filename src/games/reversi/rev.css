@@ -173,3 +173,106 @@
     animation: none !important;
   }
 }
+
+/* ── the in-board tutor ───────────────────────────────────────────── */
+.rev-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 0.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.rev-help:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.rev-help-body {
+  font-family: var(--font-ui);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.rev-help-steps {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* the sandwich demo row */
+.rev-demo {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.rev-demo-row {
+  display: flex;
+  gap: 6px;
+}
+
+.rev-demo-cell {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 2px solid var(--line);
+  display: grid;
+  place-items: center;
+  transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+
+.rev-demo-cell.place {
+  background: transparent;
+  border-style: dashed;
+  color: var(--accent);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.rev-demo-cell.theirs {
+  background: #cfe6e8;
+  border-color: #9dc4c9;
+}
+
+.rev-demo-cell.mine {
+  background: #1d3a3f;
+  border-color: #10262a;
+}
+
+.rev-demo-cell.mine.flipping {
+  transform: rotateY(180deg);
+}
+
+.rev-demo-cap {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.rev-demo-btn {
+  padding: 0.4rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rev-demo-btn:hover {
+  border-color: var(--accent);
+}

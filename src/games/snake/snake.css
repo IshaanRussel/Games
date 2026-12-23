@@ -6,18 +6,23 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .snake-cv {
-  width: min(94vw, 560px);
-  /* keep room for the hud + D-pad on short viewports */
-  width: min(94vw, 560px, calc(68svh * 2 / 3));
+  /* Fit the WHOLE run on one phone screen: the board must share the
+     viewport with the on-screen pad (about 160px) plus the hud and
+     the solo-screen chrome (header/footer, about 150px incl.
+     safe-area), and the app tab bar (~60px more). Budgeting ~380px of
+     non-board height keeps board + arrows both visible without
+     scrolling; wide screens still cap at 560px. */
+  width: min(94vw, 560px, calc((100svh - 380px) * 2 / 3));
   aspect-ratio: 2 / 3; /* 20×30 grid */
   margin: 0 auto;
   background: var(--bg);
   border: 1px solid var(--line);
   touch-action: none; /* §13: no scrolling mid-game */
+  min-height: 180px; /* never collapse to nothing on tiny viewports */
 }
 
 .snake-wrap::after {
@@ -47,7 +52,7 @@
 
 /* ── on-screen steering pad ────────────────────────────────────────── */
 .snake-pad {
-  --padbtn: clamp(52px, 14vw, 64px);
+  --padbtn: clamp(46px, 13vw, 62px);
   display: grid;
   grid-template-columns: repeat(3, var(--padbtn));
   grid-template-rows: repeat(3, var(--padbtn));

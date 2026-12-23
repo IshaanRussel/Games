@@ -69,16 +69,17 @@ export function SoloScreen() {
   }, [gameId, seed]);
 
   /* ── difficulty (solo): supported by tic-tac-toe (bot strength),
-     sliding-puzzle (board size) and reversi (bot strength). Persisted
-     per game. ── */
+     sliding-puzzle (board size), reversi (bot strength) and
+     four-in-a-row (bot strength). Persisted per game. ── */
   type Diff = 'easy' | 'normal' | 'hard';
-  const DIFF_GAMES: ['tic-tac-toe', 'sliding-puzzle', 'reversi'] = [
+  const DIFF_GAMES: ['tic-tac-toe', 'sliding-puzzle', 'reversi', 'four-in-a-row'] = [
     'tic-tac-toe',
     'sliding-puzzle',
     'reversi',
+    'four-in-a-row',
   ];
   const supportsDiff = DIFF_GAMES.includes(
-    gameId as 'tic-tac-toe' | 'sliding-puzzle' | 'reversi'
+    gameId as 'tic-tac-toe' | 'sliding-puzzle' | 'reversi' | 'four-in-a-row'
   );
   const [diff, setDiff] = useState<Diff>('normal');
   useEffect(() => {
@@ -267,6 +268,15 @@ export function SoloScreen() {
                 ? reversiBotEasy(cur as RevState, 'p2', rng)
                 : reversiBotHard(cur as RevState, 'p2', rng);
           }
+          if (gameId === 'four-in-a-row' && diff !== 'hard') {
+            /* easy = drifts, normal = win/block only; hard = the
+               depth-4 firBot below */
+            const rng = () => makeRng(seed + 17)();
+            botAction =
+              diff === 'easy'
+                ? firBotEasy.decide(cur as FirState, 'p2', rng)
+                : firBotNormal.decide(cur as FirState, 'p2', rng);
+          }
           if (!botAction) {
             botAction = engine.bot.decide(
               cur,
@@ -330,7 +340,9 @@ export function SoloScreen() {
               ? 'Easy lets the bot slip. Hard never loses.'
               : gameId === 'reversi'
                 ? 'Easy plays at random. Hard looks two moves ahead.'
-                : 'Easy 3×3 · Normal 4×4 · Hard 5×5. Switching restarts the board.'}
+                : gameId === 'four-in-a-row'
+                  ? 'Easy drifts. Normal wins and blocks. Hard looks four moves deep.'
+                  : 'Easy 3×3 · Normal 4×4 · Hard 5×5. Switching restarts the board.'}
           </p>
         </div>
       ) : null}
@@ -441,8 +453,8 @@ export function SoloScreen() {
 /* engine loader — mirrors MatchScreen but local-first */
 import { ttt } from '../../games/tic-tac-toe/core';
 import { tttBot } from '../../games/tic-tac-toe/bot';
-import { fir } from '../../games/four-in-a-row/core';
-import { firBot } from '../../games/four-in-a-row/bot';
+import { fir, type FirState, type Drop } from '../../games/four-in-a-row/core';
+import { firBot, firBotEasy, firBotNormal } from '../../games/four-in-a-row/bot';
 import { dab } from '../../games/dots-and-boxes/core';
 import { dabBot } from '../../games/dots-and-boxes/bot';
 import { cb, type Code, type CbState, type Guess } from '../../games/codebreaker/core';

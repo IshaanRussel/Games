@@ -141,3 +141,54 @@ export const firBot: TurnBotSpec<FirState, Drop> = {
     return { col: bestCol };
   },
 };
+
+/* ── difficulty variants (solo) ──────────────────────────────────────
+   Easy: mostly random legal columns (takes a win only half the time).
+   Normal: takes wins and blocks immediate threats, but never searches.
+   Hard (firBot above): win + block + depth-4 alpha-beta. */
+
+function legalCols(grid: Grid): number[] {
+  return ORDER.filter((c) => landingRow(grid, c) !== null);
+}
+
+export const firBotEasy: TurnBotSpec<FirState, Drop> = {
+  decide(state: FirState, me: PlayerId, rng: () => number): Drop {
+    const iAmP1 = me === 'p1';
+    const cols = legalCols(state.grid);
+    if (cols.length === 0) return { col: 3 };
+    /* grab an immediate win about half the time, otherwise drift */
+    if (rng() < 0.5) {
+      for (const c of cols) {
+        const g = state.grid.map((col) => [...col] as Disc[]);
+        const r = drop(g, c, iAmP1 ? 1 : 2);
+        if (r === null) continue;
+        if (winnerScore(g) === (iAmP1 ? 1 : -1)) return { col: c };
+      }
+    }
+    return { col: cols[Math.floor(rng() * cols.length) % cols.length]! };
+  },
+};
+
+export const firBotNormal: TurnBotSpec<FirState, Drop> = {
+  decide(state: FirState, me: PlayerId, rng: () => number): Drop {
+    const iAmP1 = me === 'p1';
+    const cols = legalCols(state.grid);
+    if (cols.length === 0) return { col: 3 };
+    // immediate win
+    for (const c of cols) {
+      const g = state.grid.map((col) => [...col] as Disc[]);
+      const r = drop(g, c, iAmP1 ? 1 : 2);
+      if (r === null) continue;
+      if (winnerScore(g) === (iAmP1 ? 1 : -1)) return { col: c };
+    }
+    // immediate block
+    for (const c of cols) {
+      const g = state.grid.map((col) => [...col] as Disc[]);
+      const r = drop(g, c, iAmP1 ? 2 : 1);
+      if (r === null) continue;
+      if (winnerScore(g) === (iAmP1 ? -1 : 1)) return { col: c };
+    }
+    // no search: a random legal column
+    return { col: cols[Math.floor(rng() * cols.length) % cols.length]! };
+  },
+};

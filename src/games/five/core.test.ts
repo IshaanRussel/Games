@@ -2,7 +2,8 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  five, scoreWord, answerIndexFor,
+  five, scoreWord, answerIndexFor, hardModeViolation,
+  type Mark,
   typeLetter, backspace, submitGuess, type FiveSim,
 } from './core';
 import { EMPTY_INPUT } from '../core/race';
@@ -93,5 +94,44 @@ describe('five core', () => {
     expect(s.letters['a']).toBe(2);
     /* an exact never downgrades: aches' present stays below */
     expect(s.letters['b']).toBeUndefined();
+  });
+});
+
+describe('hard mode', () => {
+  const g = (word: string, marks: number[]) =>
+    ({ word, marks: marks as Mark[] });
+
+  it('green letters must stay in their spots', () => {
+    const prior = [g('brick', [0, 0, 2, 0, 0])]; // i exact at spot 3
+    expect(hardModeViolation('crane', prior)).toBe('I must stay in spot 3');
+    expect(hardModeViolation('prize', prior)).toBeNull();
+  });
+
+  it('amber letters must be included', () => {
+    const prior = [g('crane', [0, 0, 0, 1, 0])]; // n present
+    expect(hardModeViolation('brick', prior)).toBe('N must be in the word');
+    expect(hardModeViolation('nasty', prior)).toBeNull();
+  });
+
+  it('a green of the same letter satisfies an amber', () => {
+    /* e green at spot 5 (from one guess) and e amber (from another):
+       any guess keeping e at spot 5 passes, no second e needed */
+    const prior = [
+      g('crane', [0, 0, 0, 0, 2]), // e green at 5
+      g('eaten', [1, 0, 0, 0, 0]), // e amber at 1
+    ];
+    expect(hardModeViolation('crane', prior)).toBeNull();
+  });
+
+  it('no constraints before the first guess', () => {
+    expect(hardModeViolation('crane', [])).toBeNull();
+  });
+
+  it('violations report the first broken constraint', () => {
+    const prior = [g('stare', [0, 0, 2, 0, 1])]; // a green at 3, e amber
+    /* guess breaks the green (spot 3) AND drops the amber — green wins */
+    expect(hardModeViolation('green', prior)).toBe('A must stay in spot 3');
+    /* keeps the green but drops the amber */
+    expect(hardModeViolation('stark', prior)).toBe('E must be in the word');
   });
 });

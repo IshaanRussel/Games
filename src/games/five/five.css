@@ -168,3 +168,112 @@
     transition: none !important;
   }
 }
+
+/* ── mode picker (Normal / Hard) ──────────────────────────────────── */
+.five-mode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.five-mode-btn {
+  padding: 0.3rem 0.9rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--bg-alt);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.five-mode-btn.on {
+  border-color: #8a7657;
+  background: #d9cdaf;
+  color: #3d2415;
+  font-weight: 700;
+}
+
+.five-mode-hint {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.five-mode-err {
+  margin: -0.4rem 0 0;
+  color: #a03434;
+  font-size: var(--text-sm);
+}
+
+/* absent letters on the keyboard: greyed out (still clickable — normal
+   mode lets you use them; the stamping says you already know they are
+   not in the word) */
+.five-key.m0 {
+  background: #cfc6b0;
+  border-color: #b3a885;
+  color: #8b7f66;
+  box-shadow: none;
+}
+
+/* ── the end-of-run reveal ────────────────────────────────────────── */
+/* a modal layer ABOVE the solo/match result overlay (z 30) so the
+   answer is the first thing the player sees; OK hands over to the
+   run-over card */
+.five-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 14, 8, 0.55);
+  padding: 1rem;
+}
+
+.five-reveal-card {
+  width: min(100%, 300px);
+  text-align: center;
+  background: var(--bg-alt);
+  border: 2px solid #8a7657;
+  border-radius: 8px;
+  padding: 0.9rem 1rem 0.8rem;
+  box-shadow: 0 6px 18px rgba(42, 27, 15, 0.35);
+}
+
+.five-reveal-h {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  color: var(--ink);
+}
+
+.five-reveal-word {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 7vw, 2.2rem);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #2a1b0f;
+  text-shadow: 0 1px 0 #f0e7d5;
+}
+
+.five-reveal-sub {
+  margin: 0.25rem 0 0.6rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.five-reveal-ok {
+  padding: 0.45rem 2.2rem;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  color: #f0e7d5;
+  background: #8a7657;
+  border: 2px solid #5a3a20;
+  border-radius: 6px;
+  cursor: pointer;
+}

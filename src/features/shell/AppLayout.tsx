@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Icon } from '../../ui/icons/Icon';
 import { GAMES } from '../../games/core/registry';
@@ -7,6 +7,7 @@ import { supabase } from '../../lib/supabase';
 import { isOnline } from '../../lib/presence';
 import { myId } from '../../lib/session';
 import { netError } from '../../lib/net';
+import { openDmWith } from '../../lib/dm';
 import { Avatar } from '../../ui/Avatar';
 import { ThemeToggle } from './ThemeToggle';
 import './AppLayout.css';
@@ -28,6 +29,13 @@ interface OnlineFriend {
 }
 
 export function AppLayout() {
+  const loc = useLocation();
+  /* game surfaces are full-screen with their own skins and their own
+     back buttons (§6: no app chrome in a game). On phones the fixed
+     bottom nav otherwise OVERLAPS the on-screen D-pad and the launch
+     pill — the arrows were literally useless under it. */
+  const inGame = /^\/(solo|match|play)\b/.test(loc.pathname);
+  if (inGame) return <Outlet />;
   return (
     <div className="shell">
       <nav className="rail" aria-label="Main">
@@ -134,7 +142,13 @@ function FriendRailItem({ friend }: { friend: OnlineFriend }) {
 
   const openDm = () => {
     close();
-    go(`/chat/dm:${[me ?? '', friend.id].sort().join(':')}`);
+    if (!me) return;
+    /* the DM thread must be created server-side first (find_or_create_dm
+       also writes the members rows) — the old direct hash link hit a
+       thread that was never created and showed "Thread missing" */
+    void openDmWith(me, friend.id, (path) => {
+      window.location.hash = path.replace(/^#/, '');
+    });
   };
 
   const duel = async (gameId: string) => {

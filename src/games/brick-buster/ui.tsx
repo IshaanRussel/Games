@@ -3,7 +3,10 @@
    2 px on a hit (a short spring), the ball is a soft clay marble with
    a squash-stretch along its velocity. No scanlines, no strobing:
    brick kills shrink+fade over 6 frames. Drag steering (relative) +
-   arrows on desktop; taps launch a stuck ball. */
+   arrows on desktop; taps launch a stuck ball — through THREE paths
+   (React pointer events, native touch/mouse fallbacks, and a visible
+   Launch pill), because on some mobile browsers pointer events can
+   silently fail to reach the canvas and strand the ball. */
 
 import { useEffect, useRef } from 'react';
 import { useRaceHost, type RaceHost } from '../core/useRaceHost';
@@ -39,7 +42,13 @@ export default function BrickGame({
   const lastScore = useRef(0);
   const lastBrickHit = useRef(0);
 
-  /* drag steering: pointer deltas move the paddle */
+  /* drag steering: pointer deltas move the paddle. A local ref keeps
+     the canvas element for the native fallback listeners below. */
+  const cvRef = useRef<HTMLCanvasElement | null>(null);
+  const setCanvas = (el: HTMLCanvasElement | null) => {
+    cvRef.current = el;
+    host.canvasRef(el);
+  };
   const drag = useRef<{ x: number; useDx: number } | null>(null);
   const onDown = (e: React.PointerEvent) => {
     const rect = (e.target as HTMLCanvasElement).getBoundingClientRect();
@@ -62,7 +71,7 @@ export default function BrickGame({
     host.setDir(0, 0);
   };
 
-  /* keyboard: arrows steer, space launches */
+  /* keyboard: arrows steer, Space or Enter launches */
   useEffect(() => {
     const keys = new Set<string>();
     const apply = () => {
@@ -77,7 +86,7 @@ export default function BrickGame({
         e.preventDefault();
         apply();
       }
-      if (e.code === 'Space') {
+      if (e.code === 'Space' || e.key === 'Enter') {
         e.preventDefault();
         host.tap();
       }
@@ -91,6 +100,25 @@ export default function BrickGame({
     return () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [host]);
+
+  /* native fallback launch paths: if pointer events never reach the
+     React handlers on a given mobile browser, touchstart/mousedown on
+     the canvas still queue the launch tap. Extra taps are harmless —
+     the core consumes one and ignores the rest once unstuck. */
+  useEffect(() => {
+    const cv = cvRef.current;
+    if (!cv) return;
+    const fallback = (e: Event) => {
+      e.preventDefault();
+      host.tap();
+    };
+    cv.addEventListener('touchstart', fallback, { passive: false });
+    cv.addEventListener('mousedown', fallback);
+    return () => {
+      cv.removeEventListener('touchstart', fallback);
+      cv.removeEventListener('mousedown', fallback);
     };
   }, [host]);
 
@@ -199,6 +227,7 @@ export default function BrickGame({
   }
 
   const s = host.sim;
+  const stuck = !!s && s.ball.stuck && s.lives > 0;
   return (
     <div className="brick-wrap">
       <div className="brick-hud">
@@ -208,16 +237,24 @@ export default function BrickGame({
         <span className="brick-lives">
           {s ? Array.from({ length: s.lives }, (_, i) => <i key={i} className="brick-life" />) : null}
         </span>
-        <span className="brick-note">{s && s.ball.stuck ? 'drag to aim · tap to launch' : ''}</span>
+        <span className="brick-note">{stuck ? 'drag to aim · tap to launch' : ''}</span>
       </div>
       <canvas
-        ref={host.canvasRef}
+        ref={setCanvas}
         className="brick-cv"
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
       />
+      {/* the always-works launch affordance: a real DOM button, so a
+          run can never strand on the paddle even if every canvas
+          event path fails on some device */}
+      {stuck ? (
+        <button type="button" className="brick-launch" onClick={() => host.tap()}>
+          Launch
+        </button>
+      ) : null}
     </div>
   );
 }

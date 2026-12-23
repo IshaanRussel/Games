@@ -11,9 +11,9 @@
 }
 
 .shoot-cv {
-  width: min(94vw, 460px);
-  /* leave room for hud + pad on short viewports */
-  width: min(94vw, 460px, calc(64svh * 5 / 7));
+  /* the board shares the phone screen with the steering pad (~165px)
+     plus hud and solo-screen chrome (~150px) */
+  width: min(94vw, 460px, calc((100svh - 380px) * 5 / 7));
   aspect-ratio: 5 / 7; /* 100×140 world */
   margin: 0 auto;
   background: var(--bg);
@@ -41,7 +41,7 @@
 
 /* ── control pad: arrows + centre fire ────────────────────────────── */
 .shoot-pad {
-  --padbtn: clamp(52px, 14vw, 64px);
+  --padbtn: clamp(46px, 13vw, 62px);
   display: grid;
   grid-template-columns: repeat(3, var(--padbtn));
   grid-template-rows: repeat(3, var(--padbtn));

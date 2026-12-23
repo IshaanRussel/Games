@@ -16,6 +16,12 @@
   border: var(--border) solid var(--ink);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  /* tall dialogs (game pickers, rule explainers) scroll inside the
+     body instead of clipping past the screen edge */
+  max-height: calc(100svh - 2rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .dlg-head {
@@ -23,6 +29,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 0.5rem 0.5rem 1rem;
+  flex-shrink: 0;
 }
 
 .dlg-title {
@@ -31,4 +38,6 @@
 
 .dlg-body {
   padding: 0 1rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }

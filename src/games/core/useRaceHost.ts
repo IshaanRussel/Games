@@ -61,8 +61,14 @@ export function useRaceHost<S extends object>(opts: RaceHostOpts<S>): RaceHost<S
     useState<RaceHost<S>['finished']>(null);
   const pausedRef = useRef(false);
 
-  /* set up canvas dpr and size — called on mount of the canvas element */
+  /* set up canvas dpr and size — called on mount of the canvas element.
+     React 18 ignores values returned from callback refs (and warns),
+     so the ResizeObserver is tracked in a ref and disconnected here
+     rather than returned as a cleanup. */
+  const roRef = useRef<ResizeObserver | null>(null);
   const canvasRef = useCallback((el: HTMLCanvasElement | null) => {
+    roRef.current?.disconnect();
+    roRef.current = null;
     canvasElRef.current = el;
     if (!el) {
       ctxRef.current = null;
@@ -100,9 +106,7 @@ export function useRaceHost<S extends object>(opts: RaceHostOpts<S>): RaceHost<S
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
-    (el as HTMLCanvasElement & { _unro?: () => void })._unro = () =>
-      ro.disconnect();
-    return () => ro.disconnect();
+    roRef.current = ro;
   }, []);
 
   const finish = useCallback(

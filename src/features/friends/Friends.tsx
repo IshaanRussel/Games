@@ -6,6 +6,7 @@ import { netError } from '../../lib/net';
 import { isOnline } from '../../lib/presence';
 import { myId } from '../../lib/session';
 import { sessionStore } from '../auth/useSessionStore';
+import { openDmWith } from '../../lib/dm';
 import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
@@ -86,28 +87,44 @@ export function weeklyStreak(
   return { weeks: n, alive: n >= 2, note };
 }
 
-/* Load every finished friend-mode match day list for the pair. */
-async function matchDays(me: string, _other: string): Promise<string[]> {
+/* Load every finished friend-mode match once, then derive each pair's
+ * streak client-side. (Was: one query per friend — N+1 round trips —
+ * and every row's streak was computed from ALL my matches, so every
+ * friend showed the same number.) */
+async function pairStreaks(
+  me: string,
+  friends: FriendRow[]
+): Promise<void> {
   const { data, error } = await supabase
     .from('matches')
-    .select('ended_at')
+    .select('host_id, guest_id, ended_at')
     .eq('mode', 'friend')
     .eq('status', 'finished')
     .or(`host_id.eq.${me},guest_id.eq.${me}`)
-    .order('ended_at', { ascending: true });
+    .order('ended_at', { ascending: true })
+    .limit(400);
   if (error) {
     netError(error, 'load matches');
-    return [];
+    return;
   }
-  const rows = (data ?? []) as { ended_at: string | null }[];
-  const out: string[] = [];
-  for (const r of rows) {
-    if (!r.ended_at) continue;
-    // pair must include both players — the query above over-fetched; the
-    // list is filtered by presence in another query when needed.
-    out.push(r.ended_at.slice(0, 10));
+  const rows = (data ?? []) as {
+    host_id: string;
+    guest_id: string;
+    ended_at: string | null;
+  }[];
+  /* day lists per friend id — only matches containing BOTH of us count
+     for that pair's streak */
+  const days = new Map<string, string[]>();
+  for (const f of friends) days.set(f.id, []);
+  for (const m of rows) {
+    if (!m.ended_at) continue;
+    const peer = m.host_id === me ? m.guest_id : m.host_id;
+    const list = days.get(peer);
+    if (list) list.push(m.ended_at.slice(0, 10));
   }
-  return out;
+  for (const f of friends) {
+    f.streak = weeklyStreak(days.get(f.id) ?? []).weeks;
+  }
 }
 
 function useFriendList() {
@@ -123,10 +140,7 @@ function useFriendList() {
         return [];
       }
       const rows = (data ?? []) as FriendRow[];
-      for (const r of rows) {
-        const days = await matchDays(me!, r.id);
-        r.streak = weeklyStreak(days).weeks;
-      }
+      if (me && rows.length > 0) await pairStreaks(me, rows);
       return rows;
     },
   });
@@ -358,9 +372,13 @@ export function Friends() {
                   <Button
                     size="sm"
                     onClick={() => {
-                      window.location.hash = `#/chat/dm:${[me, f.id]
-                        .sort()
-                        .join(':')}`;
+                      /* the DM thread must exist server-side first —
+                         the old direct hash navigated to a thread that
+                         was never created ("Thread missing") */
+                      if (!me) return;
+                      void openDmWith(me, f.id, (path) => {
+                        window.location.hash = path.replace(/^#/, '');
+                      });
                     }}
                   >
                     Message
