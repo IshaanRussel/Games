@@ -8,6 +8,7 @@ export const qk = {
   search: (q: string) => ['search', q] as const,
   friends: () => ['friends'] as const,
   requests: () => ['requests'] as const,
+  sent: () => ['sent-requests'] as const,
   thread: (id: string) => ['thread', id] as const,
   threads: () => ['threads'] as const,
   records: (id: string) => ['records', id] as const,

@@ -41,7 +41,8 @@
   --ink-2: #d8d8d8;
   --muted: #8f8f8f;
   --line: #333333;
-  --accent: #ffd400; /* the flash */
+  --accent: #ffd400;
+  --on-accent: #111111; /* the flash */
   --accent-2: #ffffff;
   --ok: #ffd400;
   --danger: #ff5c5c;
@@ -68,6 +69,7 @@
   --muted: #007a3d;
   --line: #1d3a26;
   --accent: #00ff7f;
+  --on-accent: #0a0a0a;
   --accent-2: #b7ff00;
   --ok: #00ff7f;
   --danger: #ff5c5c;
@@ -94,6 +96,7 @@
   --muted: #9a988f;
   --line: #d8d5cc;
   --accent: #111111;
+  --on-accent: #f2f0eb;
   --accent-2: #7c610c;
   --accent-2-fill: #d4a017;
   --ok: #147a5e;
@@ -121,6 +124,7 @@
   --muted: #6fa3c7;
   --line: #bfe9ff;
   --accent: #ffd93d;
+  --on-accent: #173a5e;
   --accent-2: #175c28;
   --accent-2-fill: #4cd964;
   --ok: #175c28;
@@ -148,6 +152,7 @@
   --muted: #a08768;
   --line: #cdb490;
   --accent: #3e2b1a;
+  --on-accent: #e8d4b0;
   --accent-2: #6e431e;
   --accent-2-fill: #8a5a2b;
   --ok: #4c7a3d;
@@ -175,6 +180,7 @@
   --muted: #4d6a8a;
   --line: #2a1b52;
   --accent: #ff3eb5;
+  --on-accent: #0a0014;
   --accent-2: #00e5ff;
   --ok: #00e5ff;
   --danger: #ff5c5c;

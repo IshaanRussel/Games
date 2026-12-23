@@ -1,9 +1,11 @@
 /* ui.tsx — Snake · "Dot Matrix" (§10.6). Canvas render with a smoothly
-   gliding body: every segment interpolates between grid moves, the body
-   is a rounded continuous stroke (rim + core two-pass), the head is a
-   cap with direction-aware eyes and an emerging stub at the wrap seam.
-   Wrap-around edges, swipe + arrow keys + on-screen D-pad; an a11y DOM
-   mirror narrates state (§14). */
+   gliding body: every segment interpolates between grid moves in
+   unwrapped path space, the body is a rounded continuous stroke (rim +
+   core two-pass), the head is a cap with direction-aware eyes. The
+   wrap is rendered as a true torus: the snake is drawn at nine board
+   offsets, so it glides out one edge and in the opposite edge in the
+   same frame. Swipe + arrow keys + on-screen D-pad; an a11y DOM mirror
+   narrates state (§14). */
 
 import { useEffect, useRef } from 'react';
 import { useRaceHost, type RaceHost } from '../core/useRaceHost';
@@ -186,49 +188,38 @@ function draw(ctx: CanvasRenderingContext2D, sim: SnakeSim, tMs: number) {
     ctx.fill();
   }
 
-  // ── smooth body: interpolate every segment toward its next cell ──
+  // ── smooth body: interpolate every segment toward its next cell in
+  //    UNWRAPPED path space, then draw the snake NINE times (offset by
+  //    whole board sizes). Around the wrap the body simply glides out
+  //    one edge and in the opposite edge in the same frame — no seam
+  //    freeze, no teleport, no stuck edge artifacts. ──
   const p = sim.sub / SNAKE_MOVE_EVERY;
   const [dvx, dvy] = DIRV[sim.dir];
-
-  interface Pt { x: number; y: number }
-  const pts: { px: number; py: number; seam: boolean }[] = [];
+  const pts: { x: number; y: number }[] = [];
   for (let i = 0; i < sim.snake.length; i++) {
     const [x, y] = sim.snake[i]!;
-    // where this segment will be after the next move: the head extends
-    // by one in dir; every other segment slides into the cell ahead
-    const tx = i === 0 ? x + dvx : sim.snake[i - 1]![0];
-    const ty = i === 0 ? y + dvy : sim.snake[i - 1]![1];
-    if (Math.abs(tx - x) > 1 || Math.abs(ty - y) > 1) {
-      // wrap seam: hold position; the path breaks and the other side
-      // shows the emerging part
-      pts.push({ px: px(x), py: py(y), seam: i > 0 });
+    let tx: number;
+    let ty: number;
+    if (i === 0) {
+      // the head extends one cell along the heading (may be -1 or W
+      // during a wrap — that is the continuous path, not a seam)
+      tx = x + dvx;
+      ty = y + dvy;
     } else {
-      pts.push({ px: px(x + (tx - x) * p), py: py(y + (ty - y) * p), seam: false });
+      // each body segment slides toward the cell the segment ahead of
+      // it occupies now — unwrapped to the representative at most one
+      // cell away, so the motion is continuous across the wrap
+      tx = sim.snake[i - 1]![0]!;
+      ty = sim.snake[i - 1]![1]!;
+      if (tx - x > SNAKE_W / 2) tx -= SNAKE_W;
+      else if (x - tx > SNAKE_W / 2) tx += SNAKE_W;
+      if (ty - y > SNAKE_H / 2) ty -= SNAKE_H;
+      else if (y - ty > SNAKE_H / 2) ty += SNAKE_H;
     }
+    pts.push({ x: px(x + (tx - x) * p), y: py(y + (ty - y) * p) });
   }
 
-  // split into fragments at seams so the wrap never draws a line
-  // across the board
-  const frags: { x: number; y: number }[][] = [];
-  let cur: Pt[] = [];
-  let lastX = NaN;
-  let lastY = NaN;
-  for (let i = 0; i < pts.length; i++) {
-    const q = pts[i]!;
-    if (
-      i > 0 &&
-      (q.seam || Math.abs(q.px - lastX) > cell * 1.5 || Math.abs(q.py - lastY) > cell * 1.5)
-    ) {
-      if (cur.length) frags.push(cur);
-      cur = [];
-    }
-    cur.push({ x: q.px, y: q.py });
-    lastX = q.px;
-    lastY = q.py;
-  }
-  if (cur.length) frags.push(cur);
-
-  const strokeFrag = (f: Pt[], width: number, color: string) => {
+  const strokePoly = (f: { x: number; y: number }[], width: number, color: string) => {
     if (f.length === 1) {
       ctx.fillStyle = color;
       ctx.beginPath();
@@ -246,44 +237,40 @@ function draw(ctx: CanvasRenderingContext2D, sim: SnakeSim, tMs: number) {
     ctx.stroke();
   };
 
-  // two-pass: dark rim then bright core — reads as a lit snake
-  for (const f of frags) strokeFrag(f, 0.88, '#0d2818');
-  for (const f of frags) strokeFrag(f, 0.7, '#3fdc7e');
+  const drawSnakeAt = (dx: number, dy: number) => {
+    ctx.save();
+    ctx.translate(dx, dy);
+    // two-pass: dark rim then bright core — reads as a lit snake
+    strokePoly(pts, 0.88, '#0d2818');
+    strokePoly(pts, 0.7, '#3fdc7e');
 
-  // head cap + eyes (direction aware)
-  const head = pts[0];
-  if (head) {
-    // when the head is about to wrap, a stub emerges on the far side
-    const [hx, hy] = sim.snake[0]!;
-    const wrapX = hx + dvx < 0 || hx + dvx >= SNAKE_W;
-    const wrapY = hy + dvy < 0 || hy + dvy >= SNAKE_H;
-    if ((wrapX || wrapY) && !sim.dead) {
-      const wx = (hx + dvx + SNAKE_W) % SNAKE_W;
-      const wy = (hy + dvy + SNAKE_H) % SNAKE_H;
-      ctx.fillStyle = '#aef15c';
-      ctx.beginPath();
-      ctx.arc(px(wx), py(wy), cell * 0.44 * Math.max(p, 0.08), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
+    // head cap + eyes (direction aware)
+    const head = pts[0]!;
     ctx.fillStyle = '#aef15c';
     ctx.beginPath();
-    ctx.arc(head.px, head.py, cell * 0.44, 0, Math.PI * 2);
+    ctx.arc(head.x, head.y, cell * 0.44, 0, Math.PI * 2);
     ctx.fill();
-
     // eyes: offset toward the heading, spread perpendicular
     const perpX = -dvy;
     const perpY = dvx;
-    const e1x = head.px + dvx * cell * 0.14 + perpX * cell * 0.17;
-    const e1y = head.py + dvy * cell * 0.14 + perpY * cell * 0.17;
-    const e2x = head.px + dvx * cell * 0.14 - perpX * cell * 0.17;
-    const e2y = head.py + dvy * cell * 0.14 - perpY * cell * 0.17;
+    const e1x = head.x + dvx * cell * 0.14 + perpX * cell * 0.17;
+    const e1y = head.y + dvy * cell * 0.14 + perpY * cell * 0.17;
+    const e2x = head.x + dvx * cell * 0.14 - perpX * cell * 0.17;
+    const e2y = head.y + dvy * cell * 0.14 - perpY * cell * 0.17;
     ctx.fillStyle = '#f2fff2';
     ctx.beginPath(); ctx.arc(e1x, e1y, cell * 0.13, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(e2x, e2y, cell * 0.13, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#0a1a0f';
     ctx.beginPath(); ctx.arc(e1x + dvx * cell * 0.03, e1y + dvy * cell * 0.03, cell * 0.06, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(e2x + dvx * cell * 0.03, e2y + dvy * cell * 0.03, cell * 0.06, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+  /* the 9 torus copies: centre + one board-width/height out in every
+     direction; everything off-canvas is clipped for free */
+  for (const ox of [-SNAKE_W, 0, SNAKE_W]) {
+    for (const oy of [-SNAKE_H, 0, SNAKE_H]) {
+      drawSnakeAt(ox * cell, oy * cell);
+    }
   }
 
   // dead frame: one static tint, no flashing

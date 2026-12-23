@@ -10,15 +10,15 @@ export type Edge = { kind: 'h' | 'v'; c: number; r: number };
 
 export interface DabState {
   h: Owner[][]; // 4 × 5 — h[c][r] = horizontal edge between dot (c,r) and (c+1,r)
-  v: Owner[][]; // 5 × 3 — v[c][r] = vertical edge between dot (c,r) and (c,r+1)
-  boxes: Owner[][]; // 4 × 3 — owner of each box (0 unclaimed)
+  v: Owner[][]; // 5 × 4 — v[c][r] = vertical edge between dot (c,r) and (c,r+1)
+  boxes: Owner[][]; // 4 × 4 — owner of each box (0 unclaimed)
   score: [number, number]; // [p1, p2] completed boxes
   next: PlayerId;
   edges: number; // total claimed
 }
 
 const DC = 4; // boxes across
-const DR = 3; // boxes down
+const DR = 4; // boxes down
 
 function blank(): DabState {
   const h: Owner[][] = [];
@@ -50,7 +50,7 @@ export function boxOwner(s: DabState, col: number, row: number): Owner {
 }
 
 function totalEdges() {
-  return DC * 5 + (DC + 1) * DR; // 20 + 15 = 35
+  return DC * 5 + (DC + 1) * DR; // 20 + 20 = 40
 }
 
 export const dab: TurnGame<DabState, Edge> = {

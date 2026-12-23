@@ -26,16 +26,32 @@ interface WordLists {
 }
 
 let listsCache: WordLists | null = null;
+/* word lists live in /public, but the site is served from a sub-path
+   (GitHub Pages: /Games/), so the URL must include the deploy base —
+   a leading '/words/…' 404s there and Enter silently did nothing. */
+function assetUrl(path: string): string {
+  const base = import.meta.env.BASE_URL ?? '/';
+  return `${base.replace(/\/?$/, '/')}${path}`;
+}
 async function loadLists(): Promise<WordLists> {
   if (listsCache) return listsCache;
   const [a, g] = await Promise.all([
-    fetch('/words/five-answers.txt').then((r) => r.text()),
-    fetch('/words/five-guesses.txt').then((r) => r.text()),
+    fetch(assetUrl('words/five-answers.txt')).then((r) => {
+      if (!r.ok) throw new Error(`answers list ${r.status}`);
+      return r.text();
+    }),
+    fetch(assetUrl('words/five-guesses.txt')).then((r) => {
+      if (!r.ok) throw new Error(`guesses list ${r.status}`);
+      return r.text();
+    }),
   ]);
   listsCache = {
     answers: a.split('\n').map((w) => w.trim()).filter(Boolean),
     guesses: new Set(g.split('\n').map((w) => w.trim()).filter(Boolean)),
   };
+  if (listsCache.answers.length === 0) {
+    throw new Error('empty answers list');
+  }
   return listsCache;
 }
 
@@ -56,6 +72,7 @@ export default function FiveGame({
   const doneRef = useRef(false);
   const startedAt = useRef(Date.now());
   const [lists, setLists] = useState<WordLists | null>(null);
+  const [listErr, setListErr] = useState(false);
 
   useEffect(() => {
     simRef.current = five.init(seed);
@@ -66,7 +83,18 @@ export default function FiveGame({
   }, [seed]);
 
   useEffect(() => {
-    void loadLists().then(setLists);
+    let alive = true;
+    loadLists()
+      .then((l) => {
+        if (alive) setLists(l);
+      })
+      .catch(() => {
+        /* surfaced, never silent: Enter would look dead again */
+        if (alive) setListErr(true);
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const sim = simRef.current;
@@ -180,11 +208,15 @@ export default function FiveGame({
           guess <b className="num">{sim.guesses.length}/6</b>
         </span>
         <span className="five-note">
-          {sim.dead
-            ? sim.solved
-              ? 'solved!'
-              : `it was ${answer ?? '—'}`
-            : 'stamp a five-letter word'}
+          {listErr
+            ? 'word list failed to load — reload the page'
+            : !lists
+              ? 'loading words…'
+              : sim.dead
+                ? sim.solved
+                  ? 'solved!'
+                  : `it was ${answer ?? '—'}`
+                : 'stamp a five-letter word'}
         </span>
       </div>
       <div className="five-board" role="grid" aria-label="Five board">

@@ -40,22 +40,25 @@
 }
 
 /* variants */
+/* primary uses --accent as the fill; the TEXT colour must contrast
+   with the accent, which the generic fallbacks get wrong for skins
+   whose accent is dark (2048's black, D&B's navy, Five's brown) —
+   those skins define --on-accent explicitly. */
 .btn[data-variant='primary'] {
   background: var(--accent);
   border-color: var(--ink);
-  color: var(--ink);
+  color: var(--on-accent, var(--ink));
 }
 [data-theme='light'] .btn[data-variant='primary'],
 [data-theme='dark'] .btn[data-variant='primary'] {
-  color: var(--bg);
   background: var(--accent);
   border-color: var(--ink);
 }
 [data-theme='dark'] .btn[data-variant='primary'] {
-  color: #0b0c0f;
+  color: var(--on-accent, #0b0c0f);
 }
 [data-theme='light'] .btn[data-variant='primary'] {
-  color: #faf8f4;
+  color: var(--on-accent, #faf8f4);
 }
 
 .btn[data-variant='secondary'] {

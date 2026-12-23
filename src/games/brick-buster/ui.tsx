@@ -46,7 +46,10 @@ export default function BrickGame({
     const rel = (e.clientX - rect.left) / rect.width;
     host.setDir(rel * 2 - 1, 0);
     drag.current = { x: e.clientX, useDx: 0 };
-    if (host.sim?.ball.stuck) host.tap();
+    /* always send the tap: the core only consumes it when the ball is
+     stuck (launch) — reading host.sim?.ball.stuck here could miss by
+     up to a snapshot beat and swallow the launch tap */
+    host.tap();
   };
   const onMove = (e: React.PointerEvent) => {
     if (!drag.current) return;

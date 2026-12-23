@@ -26,7 +26,7 @@ function playRandom(seed: number): { state: DabState; log: LoggedEvent[] } {
 }
 
 describe('dab core', () => {
-  it('init: 35 legal edges for p1, none for p2', () => {
+  it('init: 40 legal edges for p1, none for p2', () => {
     const s = dab.init(1, {});
     expect(dab.legal(s, 'p1')).toHaveLength(TOTAL_EDGES);
     expect(dab.legal(s, 'p2')).toHaveLength(0);
@@ -74,7 +74,7 @@ describe('dab core', () => {
     const st = dab.status(s);
     expect(st.over).toBe(true);
     expect(s.edges).toBe(TOTAL_EDGES);
-    expect(st.scores![0] + st.scores![1]).toBe(12); // 4×3 boxes
+    expect(st.scores![0] + st.scores![1]).toBe(16); // 4×4 boxes
     expect(st.winner === 'draw').toBe(st.scores![0] === st.scores![1]);
   });
 

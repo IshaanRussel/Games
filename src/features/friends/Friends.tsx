@@ -29,6 +29,16 @@ interface RequestRow extends FriendRow {
   requested_by: string;
 }
 
+/* a pending request YOU sent (from my_sent_requests) */
+interface SentRow {
+  id: string;
+  username: string;
+  display_name: string;
+  avatar_id: number;
+  avatar_color: number;
+  last_seen_at: string | null;
+}
+
 /* Weekly friend streak, derived at read time from finished friend
    matches (§7.1): Mon–Sun weeks, consecutive walk backwards. */
 export function weeklyStreak(
@@ -155,13 +165,35 @@ function useRequests() {
       return (data ?? []) as RequestRow[];
     },
   });
+  /* the requests YOU have out (0012) */
+  const sent = useQuery<SentRow[]>({
+    queryKey: qk.sent(),
+    enabled: !!me,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('my_sent_requests');
+      if (error) {
+        netError(error, 'load sent requests');
+        return [];
+      }
+      return (data ?? []) as SentRow[];
+    },
+  });
   useEffect(() => {
     if (!me) return;
-    return subscribe('friendships', `b=eq.${me}`, () => {
+    const off = subscribe('friendships', `b=eq.${me}`, () => {
       void qc.invalidateQueries({ queryKey: qk.requests() });
+      void qc.invalidateQueries({ queryKey: qk.sent() });
     });
+    const off2 = subscribe('friendships', `a=eq.${me}`, () => {
+      void qc.invalidateQueries({ queryKey: qk.requests() });
+      void qc.invalidateQueries({ queryKey: qk.sent() });
+    });
+    return () => {
+      off();
+      off2();
+    };
   }, [me, qc]);
-  return list;
+  return { list, sent };
 }
 
 export function Friends() {
@@ -170,8 +202,17 @@ export function Friends() {
   const [query, setQuery] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const friends = useFriendList();
-  const requests = useRequests();
+  const { list: requests, sent } = useRequests();
   const qc = useQueryClient();
+  /* usernames requested this visit, before the sent-list refetch lands —
+     keeps the button flipped to "Requested" instantly */
+  const [justSent, setJustSent] = useState<Set<string>>(new Set());
+
+  const sentUsernames = useMemo(() => {
+    const s = new Set(justSent);
+    for (const r of sent.data ?? []) s.add(r.username);
+    return s;
+  }, [justSent, sent.data]);
 
   const q = query.replace(/^@/, '').toLowerCase();
   const results = useMemo(() => {
@@ -202,8 +243,25 @@ export function Friends() {
       netError(error, 'send request');
       return;
     }
+    setJustSent((prev) => new Set(prev).add(username));
     void qc.invalidateQueries({ queryKey: qk.search(username) });
-    pushToast('Sent. Now we wait.');
+    void qc.invalidateQueries({ queryKey: qk.sent() });
+    pushToast('Requested.');
+  };
+  const cancel = async (id: string, username: string) => {
+    setBusyId(id);
+    const { error } = await supabase.rpc('cancel_friend_request', { to_id: id });
+    setBusyId(null);
+    if (error) {
+      netError(error, 'cancel request');
+      return;
+    }
+    setJustSent((prev) => {
+      const n = new Set(prev);
+      n.delete(username);
+      return n;
+    });
+    void qc.invalidateQueries({ queryKey: qk.sent() });
   };
   const respond = async (from: string, accept: boolean) => {
     setBusyId(from);
@@ -234,8 +292,11 @@ export function Friends() {
   });
 
   const suggestions = (search.data ?? []).filter(
-    (s) => !(friends.data ?? []).some((f) => f.username === s.username)
+    (s) =>
+      !(friends.data ?? []).some((f) => f.username === s.username) &&
+      !sentUsernames.has(s.username)
   );
+  const requestedRows = (search.data ?? []).filter((s) => sentUsernames.has(s.username));
 
   return (
     <section className="friends">
@@ -346,6 +407,37 @@ export function Friends() {
           {requests.data?.length === 0 && (
             <EmptyState icon="friends" title="No requests. Quiet out there." />
           )}
+
+          {/* the people YOU asked — always visible at the bottom */}
+          {(sent.data ?? []).length > 0 || requestedRows.length > 0 ? (
+            <li className="fr-sub">
+              <p className="fr-sub-h">Sent by you</p>
+            </li>
+          ) : null}
+          {(sent.data ?? []).map((r) => (
+            <li key={`s-${r.id}`} className="fr-row">
+              <Avatar
+                id={r.avatar_id}
+                color={r.avatar_color}
+                size={32}
+                name={r.display_name}
+              />
+              <span className="fr-meta">
+                <span className="fr-name">{r.display_name}</span>
+                <span className="fr-user num">@{r.username}</span>
+              </span>
+              <div className="fr-act">
+                <span className="fr-sent-chip">Requested</span>
+                <Button
+                  size="sm"
+                  disabled={busyId === r.id}
+                  onClick={() => cancel(r.id, r.username)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </li>
+          ))}
         </ul>
       )}
 
@@ -368,6 +460,20 @@ export function Friends() {
                 >
                   Add
                 </Button>
+              </div>
+            </div>
+          ))}
+          {/* already requested from this search — shown as their own
+              rows so the Add button never re-appears for them */}
+          {requestedRows.slice(0, 5).map((s) => (
+            <div key={`r-${s.username}`} className="fr-row">
+              <Avatar id={s.avatar_id} color={s.avatar_color} size={32} name={s.display_name} />
+              <span className="fr-meta">
+                <span className="fr-name">{s.display_name}</span>
+                <span className="fr-user num">@{s.username}</span>
+              </span>
+              <div className="fr-act">
+                <span className="fr-sent-chip">Requested</span>
               </div>
             </div>
           ))}

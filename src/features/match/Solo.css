@@ -118,3 +118,16 @@
   font-size: var(--text-xs);
   text-align: center;
 }
+
+/* the 60 s race cap, mirrored in the header corner */
+.solo-timer {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--muted);
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}

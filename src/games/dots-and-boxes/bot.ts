@@ -7,7 +7,7 @@
    3. if only sacrificing edges exist, give up the fewest boxes.
    Pure. Never illegal: every candidate comes from legal(). */
 
-import { dab, boxEdges, boxOwner, type DabState, type Edge } from './core';
+import { dab, boxEdges, boxOwner, BOX_COLS, BOX_ROWS, type DabState, type Edge } from './core';
 import type { PlayerId } from '../core/types';
 import type { TurnBotSpec } from '../core/bot';
 
@@ -18,8 +18,8 @@ function owned(s: DabState, e: Edge): 0 | 1 | 2 {
 /* How many boxes would this edge immediately complete? */
 function completes(s: DabState, e: Edge): number {
   let n = 0;
-  for (let col = 0; col < 4; col++) {
-    for (let row = 0; row < 3; row++) {
+  for (let col = 0; col < BOX_COLS; col++) {
+    for (let row = 0; row < BOX_ROWS; row++) {
       if (s.boxes[col]![row] !== 0) continue;
       const edges = boxEdges(col, row);
       if (!edges.some((x) => sameEdge(x, e))) continue;
@@ -33,8 +33,8 @@ function completes(s: DabState, e: Edge): number {
 
 /* Does this edge create a 3-sided (capturable) box? */
 function createsThree(s: DabState, e: Edge): boolean {
-  for (let col = 0; col < 4; col++) {
-    for (let row = 0; row < 3; row++) {
+  for (let col = 0; col < BOX_COLS; col++) {
+    for (let row = 0; row < BOX_ROWS; row++) {
       if (s.boxes[col]![row] !== 0) continue;
       const edges = boxEdges(col, row);
       if (!edges.some((x) => sameEdge(x, e))) continue;
@@ -84,8 +84,8 @@ export const dabBot: TurnBotSpec<DabState, Edge> = {
         // simulate: cost = boxes opponent can chain; approximate with 1-ply:
         // the number of boxes that become 3-sided
         let cost = 0;
-        for (let col = 0; col < 4; col++) {
-          for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < BOX_COLS; col++) {
+          for (let row = 0; row < BOX_ROWS; row++) {
             if (s.boxes[col]![row] !== 0) continue;
             const edges = boxEdges(col, row);
             if (!edges.some((x) => sameEdge(x, e))) continue;

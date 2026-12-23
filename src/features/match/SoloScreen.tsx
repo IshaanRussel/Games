@@ -18,6 +18,8 @@ import { play as sfx, buzz } from '../../lib/sound';
 import './Solo.css';
 import { acquireWake, releaseWake } from '../../lib/wake';
 import { useRaceGameModule, useStartAt, reportRun } from '../../games/core/RaceRun';
+import { RACE_CAP_MS } from '../../games/core/race';
+import { now as syncedNow } from '../../lib/clocksync';
 import { GameChatDock } from '../chat/GameChatDock';
 export function SoloScreen() {
   const { gameId } = useParams();
@@ -117,6 +119,26 @@ export function SoloScreen() {
     durationMs: number;
   } | null>(null);
   const raceDone = useRef(false);
+  /* corner countdown for race runs: the 60 s cap, mirrored from the
+     shared start instant. Freezes on the last tick once the run ends. */
+  const [raceLeft, setRaceLeft] = useState<number | null>(null);
+  useEffect(() => {
+    if (!isRace || !raceStartAt) {
+      setRaceLeft(null);
+      return;
+    }
+    if (raceOut) {
+      /* freeze on the exact final reading (cap minus the run length) */
+      setRaceLeft(Math.max(0, RACE_CAP_MS - raceOut.durationMs));
+      return;
+    }
+    const cap = RACE_CAP_MS;
+    const iv = setInterval(() => {
+      const left = cap - (syncedNow() - raceStartAt);
+      setRaceLeft(Math.max(0, Math.min(cap, left)));
+    }, 250);
+    return () => clearInterval(iv);
+  }, [isRace, raceStartAt, raceOut]);
   const onRaceFinish = (score: number, ticks: number, durationMs: number) => {
     if (raceDone.current) return;
     raceDone.current = true;
@@ -181,6 +203,11 @@ export function SoloScreen() {
       setSession(([a, b]) => [a, b + 1]);
     }
   }, [status, gameId]);
+
+  /* did the run end by the 60 s cap rather than a miss? (±0.5 s for
+     tick rounding) — the result card says so and shows the time */
+  const timeUp = !!raceOut && raceOut.durationMs >= RACE_CAP_MS - 500;
+  const runSecs = raceOut ? (raceOut.durationMs / 1000).toFixed(1) : '';
 
   if (!game || (!engine && !isRace)) {
     return (
@@ -274,6 +301,16 @@ export function SoloScreen() {
         <h1 className="solo-title">
           {game.meta.title} <span className="solo-vs">vs Bot</span>
         </h1>
+        {/* the 60 s cap, always visible in the corner while a race run
+            is live — and frozen on the result card once it ends */}
+        {isRace ? (
+          <span className="solo-timer num" aria-live="off">
+            {(() => {
+              const sec = Math.ceil((raceLeft ?? RACE_CAP_MS) / 1000);
+              return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+            })()}
+          </span>
+        ) : null}
       </header>
 
       {supportsDiff ? (
@@ -340,7 +377,9 @@ export function SoloScreen() {
         <span className="solo-status">
           {isRace
             ? raceOut
-              ? 'Run in.'
+              ? timeUp
+                ? `Time up · ${runSecs}s`
+                : `Run over · ${runSecs}s`
               : 'Run solo'
             : status?.over
               ? 'Done.'
@@ -366,9 +405,13 @@ export function SoloScreen() {
 
       {(isRace ? raceOut : showWord) && (
         <div className="solo-result" role="alertdialog" aria-label="Result">
-          <h2 className="solo-word">{isRace ? 'Run in' : showWord}</h2>
+          <h2 className="solo-word">
+            {isRace ? (timeUp ? 'Time up' : 'Run over') : showWord}
+          </h2>
           {isRace && raceOut ? (
-            <p className="solo-score num">{raceOut.score} pts</p>
+            <p className="solo-score num">
+              {raceOut.score} pts · {runSecs}s
+            </p>
           ) : null}
           {status?.scores ? (
             <p className="solo-score num">

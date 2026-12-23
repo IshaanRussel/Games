@@ -120,7 +120,7 @@ export function DabBoard({ state, myTurn, me, onMove, lastAction }: DabBoardProp
         })
       )}
 
-      {/* vertical edges (v: 5 across × 3 rows) */}
+      {/* vertical edges (v: 5 across × 4 rows) */}
       {Array.from({ length: DOT }, (_, c) =>
         Array.from({ length: BOX_ROWS }, (_, r) => {
           const e: Edge = { kind: 'v', c, r };

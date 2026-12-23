@@ -118,11 +118,20 @@ export const brick: RaceGame<BrickSim> = {
     px = mMin(mMax2(px, PADDLE_W / 2), W - PADDLE_W / 2);
 
     if (sim.ball.stuck) {
-      return {
+      const next: BrickSim = {
         ...sim,
         paddle: { x: px, wobble: paddleWobble },
         ball: { ...sim.ball, x: px, y: PADDLE_Y - 4 },
       };
+      /* launch: a tap (canvas press / Space) unsticks the ball and
+         fires it upward at the deterministic angle for this life —
+         previously taps were never consumed here, so after a drop the
+         ball sat on the paddle forever. */
+      if (input.taps > 0 && sim.lives > 0) {
+        const rel = launchFor(sim._seed + sim.lives * 31);
+        next.ball = { x: px, y: PADDLE_Y - 4, vx: rel.vx, vy: rel.vy, stuck: false };
+      }
+      return next;
     }
 
     let { x, y, vx, vy } = sim.ball;

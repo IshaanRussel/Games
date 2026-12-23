@@ -9,14 +9,16 @@
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 10px;
-  max-width: min(94vw, 560px);
+  /* cap by viewport height too, so the board stays fully on screen:
+     6 rows of square cells ≈ 6/7 of the width + padding */
+  max-width: min(94vw, 560px, 82svh);
   width: 100%;
   margin: 0 auto;
 }
 
 .fir-col {
   display: grid;
-  grid-template-rows: repeat(6, 1fr);
+  grid-template-rows: repeat(6, auto);
   gap: 6px;
   padding: 0;
   border: none;
@@ -37,7 +39,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  /* square cells: height follows width, so discs are circles and the
+     board is never vertically squished on desktop */
+  aspect-ratio: 1;
+  min-height: 34px;
+  width: 100%;
 }
 
 .fir-disc {

@@ -50,17 +50,38 @@ export default function ShooterGame({
   const drawKills = useRef(0); // kill counter mirrored by draw()
   const seen = useRef<Map<number, { x: number; y: number }>>(new Map());
 
-  /* keyboard: arrows/WASD steer, Space or Z fires (hold) */
+  /* keyboard: arrows/WASD steer, Space or Z fires (hold).
+     Movement tracks the SET of held keys and recomputes the vector on
+     every keydown AND keyup — releasing a key must stop the thrust
+     (a keyup that re-applied the direction made the ship glide
+     forever into the wall). */
   useEffect(() => {
     const moveKeys: Record<string, [number, number]> = {
       ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
       KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1],
     };
+    const held = new Set<string>();
+    const applyDir = () => {
+      let dx = 0;
+      let dy = 0;
+      for (const k of held) {
+        const m = moveKeys[k];
+        if (m) {
+          dx += m[0];
+          dy += m[1];
+        }
+      }
+      host.setDir(Math.sign(dx), Math.sign(dy));
+    };
     const onKey = (e: KeyboardEvent) => {
-      const m = moveKeys[e.key];
+      /* arrows report their name in e.code AND e.key; WASD only in
+         e.code (e.key is the letter, and case varies) — look both up */
+      const m = moveKeys[e.code] ?? moveKeys[e.key];
       if (m) {
         e.preventDefault();
-        host.setDir(m[0], m[1]);
+        if (e.type === 'keydown') held.add(e.code);
+        else held.delete(e.code);
+        applyDir();
         return;
       }
       if (e.code === 'Space' || e.key === 'z' || e.key === 'j') {

@@ -160,9 +160,13 @@ export function GameHub() {
       <p className="hub-blurb">{game.meta.blurb}</p>
 
       <div className="hub-act">
-        <Button variant="primary" block onClick={() => go(`/solo/${game.meta.id}`)}>
-          Play solo
-        </Button>
+        {game.meta.supportsSolo ? (
+          <Button variant="primary" block onClick={() => go(`/solo/${game.meta.id}`)}>
+            Play solo
+          </Button>
+        ) : (
+          <p className="hub-no-random">Two players only for this one.</p>
+        )}
         <Button block onClick={() => setPicker(true)}>
           Play with a friend
         </Button>

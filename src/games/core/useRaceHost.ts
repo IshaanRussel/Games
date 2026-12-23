@@ -74,10 +74,28 @@ export function useRaceHost<S extends object>(opts: RaceHostOpts<S>): RaceHost<S
       if (!c) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1); // §15 DPR≤2
       const rect = c.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return; // not laid out yet
       c.width = Math.max(1, Math.round(rect.width * dpr));
       c.height = Math.max(1, Math.round(rect.height * dpr));
       const ctx = ctxRef.current;
-      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (ctx) {
+        /* scale by exact backing/css ratio instead of a raw dpr: with a
+           fractional dpr (1.25 / 1.5 — common Windows scaling) or a
+           fractional CSS size, rounding the backing store down while the
+           draw pass fills only [0..clientWidth] left a sub-pixel seam of
+           background pixels along the right (and bottom) edge. Scaling
+           the transform by the real ratio (over one pixel of headroom,
+           clipped for free) makes every fill cover the full backing
+           store, killing the artefact for every canvas game at once. */
+        ctx.setTransform(
+          c.width / Math.max(1, rect.width - 1),
+          0,
+          0,
+          c.height / Math.max(1, rect.height - 1),
+          0,
+          0
+        );
+      }
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -162,8 +180,11 @@ export function useRaceHost<S extends object>(opts: RaceHostOpts<S>): RaceHost<S
       const elapsedMs = tickRef.current * stepMs;
       const isDead = game.dead(simRef.current as S);
       if (isDead || elapsedMs >= RACE_CAP_MS) {
-        // death freeze: render one last beat then report
-        render?.(ctxRef.current!, simRef.current as S, elapsedMs);
+        // death freeze: render one last beat then report (guard: the
+        // canvas may already be unmounted mid-navigation)
+        if (ctxRef.current) {
+          render?.(ctxRef.current, simRef.current as S, elapsedMs);
+        }
         finish(
           game.score(simRef.current as S),
           tickRef.current,
@@ -173,7 +194,9 @@ export function useRaceHost<S extends object>(opts: RaceHostOpts<S>): RaceHost<S
         return;
       }
 
-      render?.(ctxRef.current!, simRef.current as S, elapsedMs);
+      if (ctxRef.current) {
+        render?.(ctxRef.current, simRef.current as S, elapsedMs);
+      }
 
       // React snapshots ≤ 4 Hz
       const nowSnap = performance.now();

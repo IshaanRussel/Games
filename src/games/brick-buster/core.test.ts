@@ -112,6 +112,29 @@ describe('brick core', () => {
     expect(t.ball.vy).toBeLessThanOrEqual(1.5);
     expect(t.paddle.wobble).toBeGreaterThanOrEqual(0);
   });
+
+  it('a stuck ball launches on tap and follows the paddle until then', () => {
+    let s = brick.init(8);
+    /* force the stuck state (as after a drop) */
+    s = { ...s, ball: { ...s.ball, x: 50, y: PADDLE_Y - 4, stuck: true }, lives: 2 };
+    /* no tap: the ball rides the paddle */
+    const idle = brick.step(s, 0, IN({ dx: 1 }));
+    expect(idle.ball.stuck).toBe(true);
+    expect(idle.ball.x).toBeGreaterThan(50); // moved with the paddle
+    /* tap: the ball fires upward */
+    const fired = brick.step(idle, 1, IN({ taps: 1 }));
+    expect(fired.ball.stuck).toBe(false);
+    expect(fired.ball.vy).toBeLessThan(0); // upward
+    const m = Math.sqrt(fired.ball.vx ** 2 + fired.ball.vy ** 2);
+    expect(m).toBeGreaterThan(1.5); // real launch speed
+    /* a tap with no lives left never relaunches */
+    const dying = brick.step(
+      { ...fired, ball: { ...fired.ball, stuck: true }, lives: 0, dead: true },
+      2,
+      IN({ taps: 1 })
+    );
+    expect(dying.ball.stuck).toBe(true);
+  });
 });
 
 function clampDir(v: number): number {
