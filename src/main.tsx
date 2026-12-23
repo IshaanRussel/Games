@@ -8,6 +8,9 @@ import './styles/base.css';
    the whole point is no flash of unstyled game (§6.2). */
 import './styles/skins/phase2.css';
 import './styles/skins/phase3.css';
+import './styles/skins/phase4.css';
+/* the per-skin motion layer (request B): hover/press personalities */
+import './styles/motion.css';
 
 /* The QueryClientProvider is code-split: query-core (≈7 KB gz) loads
    after first paint, keeping the initial bundle within the §15 budget.

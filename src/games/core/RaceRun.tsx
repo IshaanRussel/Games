@@ -16,6 +16,8 @@ export interface RaceGameModule {
     seed: number;
     startAt?: number;
     onFinish?: (score: number, ticks: number, durationMs: number) => void;
+    /** solo difficulty (sliding-puzzle boards; other games ignore it) */
+    difficulty?: 'easy' | 'normal' | 'hard';
   }>;
 }
 
@@ -26,6 +28,9 @@ const LOADERS: Record<string, () => Promise<RaceGameModule>> = {
   'flappy-duel': () => import('../flappy-duel/ui'),
   '2048-race': () => import('../2048-race/ui'),
   'space-shooter': () => import('../space-shooter/ui'),
+  'memory-match': () => import('../memory-match/ui'),
+  five: () => import('../five/ui'),
+  'brick-buster': () => import('../brick-buster/ui'),
 };
 
 export function useRaceGameModule(gameId: string | null): RaceGameModule | null {

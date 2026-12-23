@@ -113,8 +113,20 @@ export function CbBoard({
                 >
                   <span className="cb-who">{mine ? 'you' : 'them'}</span>
                   <span className="cb-code num">{g.code.join('')}</span>
-                  <span className="cb-res num">
-                    {g.bulls}●{g.cows}○
+                  <span
+                    className="cb-res num"
+                    aria-label={`${g.bulls} exact, ${g.cows} right digit wrong place`}
+                  >
+                    {/* wordle-style pegs: one dot per bull/cow, countable
+                        at a glance; a dash when a guess landed nothing */}
+                    {g.bulls + g.cows > 0 ? (
+                      <>
+                        <span className="peg-b">{'●'.repeat(g.bulls)}</span>
+                        <span className="peg-c">{'○'.repeat(g.cows)}</span>
+                      </>
+                    ) : (
+                      <span className="peg-none">—</span>
+                    )}
                   </span>
                 </p>
               );

@@ -79,7 +79,7 @@ export function playLose() {
   blip('sine', 262, 262, 0.2, 0.14);
 }
 
-export type SfxName = 'tap' | 'place' | 'hit' | 'win' | 'lose' | 'tick' | 'error' | 'notify';
+export type SfxName = 'tap' | 'place' | 'hit' | 'win' | 'lose' | 'tick' | 'error' | 'notify' | 'shoot' | 'boom';
 
 export function play(name: SfxName) {
   if (!enabled) return;
@@ -102,6 +102,12 @@ export function play(name: SfxName) {
     case 'notify':
       blip('sine', 880, 880, 0.08);
       blip('sine', 660, 660, 0.1, 0.1);
+      break;
+    case 'shoot':
+      blip('square', 620, 190, 0.05);
+      break;
+    case 'boom':
+      blip('triangle', 330, 70, 0.16);
       break;
     default:
       break;

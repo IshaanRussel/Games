@@ -24,6 +24,7 @@ const Reset = lazy(() => import('./features/auth/Reset'));
 const Friends = lazy(() => import('./features/friends/Friends'));
 const FriendPage = lazy(() => import('./features/friends/FriendPage'));
 const Chat = lazy(() => import('./features/chat/Thread'));
+const ChatHome = lazy(() => import('./features/chat/ChatHome'));
 const Profile = lazy(() => import('./features/profile/Profile'));
 
 /* Phase 2: game hub, matchmaking, solo, match. All full-screen with
@@ -82,6 +83,16 @@ export function Router() {
               <AuthedRoute>
                 <Suspense fallback={<Load />}>
                   <FriendPage />
+                </Suspense>
+              </AuthedRoute>
+            }
+          />
+          <Route
+            path="/chat"
+            element={
+              <AuthedRoute>
+                <Suspense fallback={<Load />}>
+                  <ChatHome />
                 </Suspense>
               </AuthedRoute>
             }

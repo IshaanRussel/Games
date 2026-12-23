@@ -1,4 +1,11 @@
-/* Self-hosted latin-subset woff2. Fetched once; committed to the repo. */
+/* fonts.css — self-hosted latin-subset woff2 for the app shell, then
+   the per-game display fonts (request B). The app shell families
+   (Bricolage Grotesque, Inter Tight) are fetched once; every game
+   skin gets its OWN display font from the Google Fonts CDN — one link
+   in index.html, families activate only when a skin references them,
+   so nothing downloads until a game is opened. Fallbacks keep it all
+   legible if the CDN is slow or blocked. */
+
 @font-face {
   font-family: 'Bricolage Grotesque';
   font-style: normal;
@@ -21,3 +28,83 @@
     U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* ── Phase 2 games — per-skin display fonts ─────────────────────── */
+
+[data-skin='tic-tac-toe'] {
+  --font-display: 'JetBrains Mono', ui-monospace, monospace;
+  --font-ui: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+[data-skin='four-in-a-row'] {
+  --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-ui: 'Nunito', system-ui, sans-serif;
+}
+
+[data-skin='dots-and-boxes'] {
+  --font-display: 'Caveat', 'Skin Serif', Georgia, serif;
+  --font-ui: 'Playfair Display', Georgia, serif;
+}
+
+[data-skin='codebreaker'] {
+  --font-display: 'Silkscreen', 'JetBrains Mono', ui-monospace, monospace;
+  --font-ui: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* ── Phase 3 race games ─────────────────────────────────────────── */
+
+[data-skin='reaction-duel'] {
+  --font-display: 'Chakra Petch', 'Space Grotesk', system-ui, sans-serif;
+  --font-ui: 'Chakra Petch', system-ui, sans-serif;
+}
+
+[data-skin='snake'] {
+  --font-display: 'Pixelify Sans', 'Silkscreen', ui-monospace, monospace;
+  --font-ui: 'Pixelify Sans', ui-monospace, monospace;
+}
+
+[data-skin='2048-race'] {
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-ui: 'Space Grotesk', system-ui, sans-serif;
+}
+
+[data-skin='flappy-duel'] {
+  --font-display: 'Bungee', 'Fredoka', system-ui, sans-serif;
+  --font-ui: 'Fredoka', system-ui, sans-serif;
+}
+
+[data-skin='sliding-puzzle'] {
+  --font-display: 'Yeseva One', 'Playfair Display', Georgia, serif;
+  --font-ui: 'Playfair Display', Georgia, serif;
+}
+
+[data-skin='space-shooter'] {
+  --font-display: 'Orbitron', 'Chakra Petch', system-ui, sans-serif;
+  --font-ui: 'Chakra Petch', system-ui, sans-serif;
+}
+
+/* ── Phase 4 games (the five new ones) ──────────────────────────── */
+
+[data-skin='reversi'] {
+  --font-display: 'Quicksand', 'Fredoka', system-ui, sans-serif;
+  --font-ui: 'Quicksand', system-ui, sans-serif;
+}
+
+[data-skin='memory-match'] {
+  --font-display: 'Rock Salt', 'Caveat', cursive;
+  --font-ui: 'Caveat', Georgia, serif;
+}
+
+[data-skin='five'] {
+  --font-display: 'Special Elite', 'Skin Mono', ui-monospace, monospace;
+  --font-ui: 'Special Elite', 'JetBrains Mono', ui-monospace, monospace;
+}
+
+[data-skin='brick-buster'] {
+  --font-display: 'Shrikhand', 'Fredoka', system-ui, sans-serif;
+  --font-ui: 'Fredoka', system-ui, sans-serif;
+}
+
+[data-skin='draw-guess'] {
+  --font-display: 'Architects Daughter', 'Caveat', cursive;
+  --font-ui: 'Caveat', Georgia, serif;
+}

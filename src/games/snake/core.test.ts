@@ -65,27 +65,59 @@ describe('snake core', () => {
     expect(s.snake.some(([x, y]) => x === nx && y === ny)).toBe(false);
   });
 
-  it('wall death and self death end the run (no further change)', () => {
-    // wall: ride the top edge leftward into x<0
-    let s = snake.init(7);
-    // climb: turn up then left along row 0
-    let guard = 0;
-    while (!s.dead && guard < 600) {
-      guard++;
-      const [_hx, hy] = s.snake[0]!;
-      if (hy > 0 && s.dir !== 'U') {
-        s = snake.step(s, guard, IN(0, -1));
-        continue;
-      }
-      s = snake.step(s, guard, s.dir === 'U' && hy === 0 ? IN(-1, 0) : EMPTY_INPUT);
-      if (s.dir !== 'L' && hy === 0) {
-        s = snake.step(s, guard, IN(-1, 0));
-      }
-    }
-    expect(s.dead).toBe(true);
-    const snap = JSON.stringify(s);
-    s = snake.step(s, 9999, EMPTY_INPUT);
-    expect(JSON.stringify(s)).toBe(snap);
+  it('edges wrap: exiting left re-enters from the right; exiting top re-enters at the bottom', () => {
+    // horizontal: head at x=0 heading L
+    const s: SnakeSim = {
+      snake: [[0, 15], [1, 15], [2, 15]],
+      dir: 'L',
+      queue: [],
+      food: [9, 9],
+      foodIndex: 1,
+      eaten: 1,
+      dead: false,
+      sub: 7,
+      lastFoodTick: 0,
+    };
+    const t = snake.step(s, 0, EMPTY_INPUT);
+    expect(t.dead).toBe(false);
+    expect(t.snake).toEqual([[SNAKE_W - 1, 15], [0, 15], [1, 15]]);
+
+    // vertical: head at y=0 heading U
+    const v: SnakeSim = {
+      snake: [[5, 0], [5, 1], [5, 2]],
+      dir: 'U',
+      queue: [],
+      food: [9, 9],
+      foodIndex: 1,
+      eaten: 1,
+      dead: false,
+      sub: 7,
+      lastFoodTick: 0,
+    };
+    const t2 = snake.step(v, 0, EMPTY_INPUT);
+    expect(t2.dead).toBe(false);
+    expect(t2.snake[0]).toEqual([5, SNAKE_H - 1]);
+  });
+
+  it('self-bite ends the run and the sim freezes', () => {
+    // a closed loop of 9 segments; head moves down into its own body
+    const s: SnakeSim = {
+      snake: [
+        [3, 4], [4, 4], [5, 4], [5, 5], [5, 6], [4, 6], [3, 6], [3, 5], [2, 5],
+      ],
+      dir: 'D',
+      queue: [],
+      food: [0, 0],
+      foodIndex: 5,
+      eaten: 5,
+      dead: false,
+      sub: 7,
+      lastFoodTick: 0,
+    };
+    const t = snake.step(s, 0, EMPTY_INPUT);
+    expect(t.dead).toBe(true);
+    const snap = JSON.stringify(t);
+    expect(JSON.stringify(snake.step(t, 9999, EMPTY_INPUT))).toBe(snap);
   });
 
   it('no 180° reversal; queue caps at 2', () => {

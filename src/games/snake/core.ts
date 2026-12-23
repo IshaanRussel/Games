@@ -44,9 +44,10 @@ export const snake: RaceGame<SnakeSim> = {
     tags: ['arcade'],
     icon: 'zap',
     rules: [
-      'Swipe or use arrow keys to turn.',
+      'Swipe, arrow keys or the pad to turn.',
+      'Edges wrap: exit one side, re-enter the opposite.',
       'Each food grows you by one.',
-      'Hitting a wall or yourself ends the run.',
+      'Biting yourself ends the run.',
       'Score is food eaten.',
     ],
     supportsSolo: true,
@@ -95,14 +96,13 @@ export const snake: RaceGame<SnakeSim> = {
     }
 
     const [hx, hy] = next.snake[0]!;
-    const nx = hx + (next.dir === 'L' ? -1 : next.dir === 'R' ? 1 : 0);
-    const ny = hy + (next.dir === 'U' ? -1 : next.dir === 'D' ? 1 : 0);
+    const dxv = next.dir === 'L' ? -1 : next.dir === 'R' ? 1 : 0;
+    const dyv = next.dir === 'U' ? -1 : next.dir === 'D' ? 1 : 0;
 
-    // walls
-    if (nx < 0 || nx >= W || ny < 0 || ny >= H) {
-      next.dead = true;
-      return next;
-    }
+    // torus: exit one edge, re-enter from the opposite (no wall death)
+    const nx = (hx + dxv + W) % W;
+    const ny = (hy + dyv + H) % H;
+
     // self: the tail cell vacates this tick unless we grow — check
     // against the body minus the tail when not eating
     const eating = next.food !== null && nx === next.food[0] && ny === next.food[1];
@@ -156,4 +156,4 @@ function pushTurn(s: SnakeSim, want: Dir) {
   s.queue.push(want);
 }
 
-export { W as SNAKE_W, H as SNAKE_H, foodSpot };
+export { W as SNAKE_W, H as SNAKE_H, MOVE_EVERY as SNAKE_MOVE_EVERY, foodSpot };

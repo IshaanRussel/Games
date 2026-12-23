@@ -1,20 +1,30 @@
 /* core.ts — Flappy Duel (§10.5). Pure. Canvas-rendered by ui.tsx.
-   Sim: bird y + vy; pipes from the seed; gap narrows slightly over
-   time. 60 s cap or death on collision. Score = pipes passed. */
+   Sim: bird y + vy; pipes from the seed, each carrying its OWN gap
+   (spawned once, never re-sized — no on-screen morphing). The run
+   ARMS on the first tap: until then the bird floats in place, pipes
+   are frozen and nothing moves. Big open stretches between pipe
+   groups. 60 s cap or death on collision. Score = pipes passed. */
 
 import type { RaceGame, Input } from '../core/race';
+
+export interface FlapPipe {
+  x: number;
+  gapY: number;
+  gap: number; // this pipe's gap, fixed at spawn
+  scored: boolean;
+}
 
 export interface FlapSim {
   y: number; // bird centre, 0..100 world units (screen top→bottom)
   vy: number; // units per tick
-  pipes: { x: number; gapY: number; scored: boolean }[];
+  armed: boolean; // false until the first tap: the bird floats
+  pipes: FlapPipe[];
   nextPipeAt: number; // tick to spawn the next pipe
   pipeIndex: number;
   passed: number;
   dead: boolean;
   wobble: number; // sine phase for the wing flap render
   hitTick: number; // death freeze marker
-  spawnGap: number; // ticks between pipes
   _seed: number; // carried for deterministic pipe gaps
 }
 
@@ -22,11 +32,11 @@ const G = 0.045; // gravity per tick²
 const FLAP = -1.05; // flap impulse
 const CEIL = 8;
 const FLOOR = 92;
-const GAP_BASE = 30; // world units
-const GAP_MIN = 22;
+const GAP_BASE = 34; // world units — generous
+const GAP_MIN = 26;
 const PIPE_W = 9;
-const SPAWN_BASE = 100; // ticks between pipes ≈ 1.7 s
-const SPEED = 0.42; // units/tick pipe speed
+const SPAWN_BASE = 130; // ticks between pipes ≈ 2.2 s — open air between
+const SPEED = 0.5; // units/tick pipe speed → ~65 units between pipes
 
 /* §4: no Math in cores. */
 const mMax = (a: number, b: number) => (a > b ? a : b);
@@ -40,6 +50,11 @@ function gapCentreFor(seed: number, i: number, gap: number): number {
   return lo + (h % 1000) / 1000 * span;
 }
 
+/* this pipe's gap: narrows only for LATER pipes (spawned, never live) */
+function gapFor(i: number): number {
+  return mMax(GAP_MIN, GAP_BASE - i * 0.5);
+}
+
 export const flappy: RaceGame<FlapSim> = {
   meta: {
     id: 'flappy-duel',
@@ -49,8 +64,9 @@ export const flappy: RaceGame<FlapSim> = {
     tags: ['arcade', 'quick'],
     icon: 'bird',
     rules: [
+      'After the countdown the bird floats — the run begins on your first tap.',
       'Tap anywhere or press space to flap.',
-      'Fly through the gaps. Pipes passed = score.',
+      'Pipe groups come with open air between them. Pipes passed = score.',
       'Ground, ceiling and pipes end the run.',
       '60 seconds, or until you crash.',
     ],
@@ -64,6 +80,7 @@ export const flappy: RaceGame<FlapSim> = {
     return {
       y: 50,
       vy: 0,
+      armed: false,
       pipes: [],
       nextPipeAt: 60,
       pipeIndex: 0,
@@ -71,7 +88,6 @@ export const flappy: RaceGame<FlapSim> = {
       dead: false,
       wobble: 0,
       hitTick: -1,
-      spawnGap: SPAWN_BASE,
       _seed: seed,
     };
   },
@@ -84,22 +100,35 @@ export const flappy: RaceGame<FlapSim> = {
       pipes: s.pipes.map((p) => ({ ...p })),
     };
 
-    if (input.taps > 0) next.vy = FLAP;
+    next.wobble = (next.wobble + 1) % 60;
+
+    // ── start gate: until the first tap the bird floats, frozen world ──
+    if (!next.armed) {
+      if (input.taps > 0) {
+        next.armed = true;
+        next.vy = FLAP;
+        next.nextPipeAt = tick + 110; // breathing room off the line
+      } else {
+        return next; // idle hover: no gravity, no pipes, no scoring
+      }
+    } else if (input.taps > 0) {
+      next.vy = FLAP;
+    }
+
     next.vy += G;
     next.y += next.vy;
-    next.wobble = (next.wobble + 1) % 60;
 
     // spawn
     if (tick >= next.nextPipeAt) {
-      const gap = mMax(GAP_MIN, GAP_BASE - next.passed); // narrows
+      const gap = gapFor(next.pipeIndex);
       next.pipes.push({
         x: 105,
         gapY: gapCentreFor(seed, next.pipeIndex, gap),
+        gap,
         scored: false,
       });
       next.pipeIndex++;
-      next.spawnGap = mMax(70, SPAWN_BASE - next.passed * 2);
-      next.nextPipeAt = tick + next.spawnGap;
+      next.nextPipeAt = tick + SPAWN_BASE;
     }
 
     // move pipes
@@ -109,14 +138,14 @@ export const flappy: RaceGame<FlapSim> = {
       next.pipes.shift();
     }
 
-    // scoring: pipe centre crosses the bird
+    // scoring: pipe fully crosses the bird
     for (const p of next.pipes) {
       if (!p.scored && p.x + PIPE_W < 50) {
         p.scored = true;
         next.passed++;
       }
     }
-    
+
     // collisions
     const bx = 50; // bird x is fixed in world units
     if (next.y < CEIL || next.y > FLOOR) {
@@ -128,8 +157,7 @@ export const flappy: RaceGame<FlapSim> = {
     for (const p of next.pipes) {
       const inX = p.x < bx + half && p.x + PIPE_W > bx - half;
       if (!inX) continue;
-      const gapNow = mMax(GAP_MIN, GAP_BASE - (next.passed - 1));
-      if (next.y - half < p.gapY - gapNow / 2 || next.y + half > p.gapY + gapNow / 2) {
+      if (next.y - half < p.gapY - p.gap / 2 || next.y + half > p.gapY + p.gap / 2) {
         next.dead = true;
         next.hitTick = tick;
         return next;
@@ -147,4 +175,4 @@ export const flappy: RaceGame<FlapSim> = {
   },
 };
 
-export { PIPE_W, CEIL, FLOOR, GAP_BASE, GAP_MIN, gapCentreFor };
+export { PIPE_W, CEIL, FLOOR, GAP_BASE, GAP_MIN, SPAWN_BASE, gapCentreFor };

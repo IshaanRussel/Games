@@ -12,6 +12,8 @@ export type Input = {
   dy: number;
   /** discrete presses this tick (buttons, keys) */
   press: number;
+  /** held trigger (e.g. a fire button): persists while the button is down */
+  hold?: boolean;
 };
 
 export const EMPTY_INPUT: Input = { taps: 0, dx: 0, dy: 0, press: 0 };

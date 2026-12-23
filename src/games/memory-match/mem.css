@@ -1,0 +1,157 @@
+/* Memory Match · Polaroid Album. */
+
+.mem-wrap {
+  position: relative;
+  width: min(94vw, 480px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* film grain at 3% (inline SVG noise) */
+.mem-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.mem-hud {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+
+.mem-stat b {
+  color: var(--accent);
+}
+
+.mem-note {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.mem-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+}
+
+/* the instant-photo frame */
+.mem-card {
+  position: relative;
+  aspect-ratio: 1;
+  background: #fff;
+  border: 2px solid #d9cfb8;
+  border-radius: 6px;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(26, 26, 26, 0.12);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+  overflow: hidden;
+}
+
+.mem-card:hover {
+  transform: rotate(-1.5deg) scale(1.03);
+  box-shadow: 0 4px 10px rgba(26, 26, 26, 0.22);
+}
+
+.mem-card:active {
+  transform: scale(0.96);
+}
+
+.mem-card.frozen {
+  cursor: default;
+}
+
+/* two faces: back (paper) and front (the photo) */
+.mem-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  transition: opacity 200ms ease;
+}
+
+.mem-back {
+  background: #efe7d3;
+}
+
+/* the classic polaroid inner frame */
+.mem-frame {
+  width: 70%;
+  height: 62%;
+  border: 1px solid #cfc3a6;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mem-frame::after {
+  content: '?';
+  font-family: var(--font-display);
+  color: #b7ab8e;
+  font-size: 1.1rem;
+}
+
+.mem-front {
+  background: #fff;
+  font-size: clamp(1.4rem, 6vw, 2.2rem);
+  color: #1a1a1a;
+  font-family: var(--font-display);
+}
+
+/* face-down: back visible; face-up: front fades in (develop) */
+.mem-card:not(.up) .mem-front {
+  opacity: 0;
+}
+.mem-card.up .mem-back {
+  opacity: 0;
+}
+.mem-card.up .mem-front {
+  opacity: 1;
+}
+
+/* matched: the photo "developed", a soft sepia settle */
+.mem-card.cleared {
+  cursor: default;
+}
+.mem-card.cleared .mem-front {
+  color: var(--accent-2);
+  transform: scale(1);
+  animation: mem-develop 320ms ease-out;
+}
+
+@keyframes mem-develop {
+  from { filter: sepia(1) brightness(1.8); transform: scale(0.9); }
+  to   { filter: none; transform: scale(1); }
+}
+
+.mem-card:not(.cleared):not(.up):hover .mem-frame {
+  border-color: #a89b74;
+}
+
+.mem-hint {
+  text-align: center;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mem-card,
+  .mem-face,
+  .mem-card.cleared .mem-front {
+    transition: none;
+    animation: none;
+  }
+}

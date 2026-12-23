@@ -1,4 +1,5 @@
-/* §16.2 battery for Space Shooter. */
+/* §16.2 battery for Space Shooter (redone: manual fire, staggered waves,
+   2D steering, three enemy kinds, no hitstop). */
 
 import { describe, expect, it } from 'vitest';
 import {
@@ -12,9 +13,10 @@ const IN = (o: Partial<Input>): Input => ({
 });
 
 describe('shooter core', () => {
-  it('init: pools full of dead slots, ship centred, 3 hp', () => {
+  it('init: pools full of dead slots, ship centred low, 3 hp', () => {
     const s = shooter.init(1);
     expect(s.ship.x).toBe(50);
+    expect(s.ship.y).toBe(120);
     expect(s.ship.hp).toBe(3);
     expect(s.shots).toHaveLength(POOL_SHOTS);
     expect(s.shots.every((b) => !b.alive)).toBe(true);
@@ -28,81 +30,111 @@ describe('shooter core', () => {
     let guard = 0;
     while (!s.dead && guard < 3600) {
       guard++;
-      s = shooter.step(s, guard, IN({ dx: guard % 2 ? 1 : -1 }));
+      s = shooter.step(s, guard, IN({ dx: guard % 2 ? 1 : -1, hold: true }));
     }
     expect(s.shots.length).toBe(POOL_SHOTS);
     expect(s.enemies.length).toBe(POOL_ENEMIES);
   });
 
-  it('auto-fire uses pool slots and despawns off-screen bullets', () => {
+  it('no auto-fire: idle sim stays silent; holding fires at the cadence', () => {
     let s = shooter.init(3);
-    // no enemies: bullets fly out the top
+    s.nextWave = 1e9; // isolate input behaviour from wave traffic
     let guard = 0;
     while (guard < 200) {
       guard++;
       s = shooter.step(s, guard, EMPTY_INPUT);
     }
-    const alive = s.shots.filter((b) => b.alive).length;
-    expect(alive).toBeLessThanOrEqual(2); // fireEvery=22 → few in flight
+    expect(s.shots.every((b) => !b.alive)).toBe(true); // never fired
+    expect(s.kills).toBe(0);
+
+    // now hold the trigger: bullets rise and despawn off the top
+    let fired = 0;
+    for (let t = 200; t < 400; t++) {
+      s = shooter.step(s, t, IN({ hold: true }));
+      if (s.fireAt === t + 8) fired++; // a shot left the ship this tick
+    }
+    expect(fired).toBeGreaterThanOrEqual(20); // ~7.5 shots/s held
     for (const b of s.shots) {
-      if (b.alive) expect(b.y).toBeGreaterThan(-6);
+      if (b.alive) expect(b.y).toBeGreaterThan(-8);
     }
   });
 
-  it('ship moves with input and clamps to the world', () => {
-    let s = shooter.init(4);
-    for (let i = 0; i < 40; i++) s = shooter.step(s, i + 1, IN({ dx: 1 }));
-    expect(s.ship.x).toBe(96); // clamped, not beyond
-    for (let i = 0; i < 60; i++) s = shooter.step(s, 100 + i, IN({ dx: -1 }));
-    expect(s.ship.x).toBe(4);
+  it('a trigger tap (press) fires exactly once, then the cooldown gates', () => {
+    let s = shooter.init(31);
+    s = shooter.step(s, 100, IN({ press: 1 }));
+    expect(s.shots.filter((b) => b.alive).length).toBe(1);
+    // immediately after: within the cooldown, no second bullet
+    s = shooter.step(s, 101, IN({ press: 1 }));
+    expect(s.shots.filter((b) => b.alive).length).toBe(1);
   });
 
-  it('hitstop freezes the world for 3 frames after a kill', () => {
-    // craft a sim with one enemy one bullet about to hit
+  it('ship moves in 2D with input and clamps to the world', () => {
+    let s = shooter.init(4);
+    s.nextWave = 1e9; // isolate movement from wave traffic
+    for (let i = 0; i < 60; i++) s = shooter.step(s, i + 1, IN({ dx: 1 }));
+    expect(s.ship.x).toBe(94); // clamped right
+    for (let i = 0; i < 80; i++) s = shooter.step(s, 100 + i, IN({ dy: -1 }));
+    expect(s.ship.y).toBe(54); // clamped up, never off-world
+    for (let i = 0; i < 120; i++) s = shooter.step(s, 200 + i, IN({ dy: 1 }));
+    expect(s.ship.y).toBe(130); // clamped down
+    for (let i = 0; i < 120; i++) s = shooter.step(s, 300 + i, IN({ dx: -1 }));
+    expect(s.ship.x).toBe(6); // clamped left
+  });
+
+  it('bullet hits kill grunts; tanks take three hits; streak bonus applies', () => {
+    // grunt: one bullet one kill, streak + score formula
     let s = shooter.init(5);
     const e = s.enemies.find((x) => !x.alive)!;
-    e.alive = true; e.x = 50; e.y = 100; e.hp = 1; e.flash = 0; e.wobble = 0; e.kind = 0;
+    e.alive = true; e.x = 50; e.y = 100; e.hp = 1; e.kind = 0; e.phase = 0; e.hit = 0;
     const b = s.shots.find((x) => !x.alive)!;
     b.alive = true; b.x = 50; b.y = 99;
     s = shooter.step(s, 10, EMPTY_INPUT);
     expect(s.kills).toBe(1);
-    expect(s.hitstop).toBe(3);
-    // frozen: another step decrements hitstop only
-    const frozen = shooter.step(s, 11, EMPTY_INPUT);
-    expect(frozen.kills).toBe(1);
-    expect(frozen.hitstop).toBe(2);
+    expect(s.streak).toBe(1);
+    expect(s.score).toBe(110); // 100 + 1*10
+
+    // tank: hp 3 needs three hits
+    let t = shooter.init(6);
+    const et = t.enemies.find((x) => !x.alive)!;
+    et.alive = true; et.x = 50; et.y = 100; et.hp = 3; et.kind = 1; et.phase = 0; et.hit = 0;
+    for (let hit = 0; hit < 3; hit++) {
+      const bt = t.shots.find((x) => !x.alive)!;
+      bt.alive = true; bt.x = 50; bt.y = 99;
+      t = shooter.step(t, 20 + hit, EMPTY_INPUT);
+    }
+    expect(t.kills).toBe(1);
   });
 
-  it('streak bonus scores higher for chains', () => {
-    // the streak formula: 100 + min(streak,10)*10 — capped, monotonic
+  it('streak bonus scores higher for chains (capped, monotonic)', () => {
     const scoreOf = (streak: number) => 100 + Math.min(streak, 10) * 10;
     expect(scoreOf(1)).toBe(110);
     expect(scoreOf(5)).toBe(150);
     expect(scoreOf(20)).toBe(200); // capped at 10
   });
 
-  it('enemy reaching ship costs hp; 3 hits end the run; flash gives i-frames', () => {
+  it('enemy reaching ship costs hp; 3 hits end the run; shield gives grace', () => {
     let s = shooter.init(7);
     const hit = (sim: ShotSim, t: number): ShotSim => {
       const e = sim.enemies.find((x) => !x.alive)!;
-      e.alive = true; e.x = sim.ship.x; e.y = 127; e.hp = 1; e.flash = 0; e.wobble = 0; e.kind = 0;
+      e.alive = true; e.x = sim.ship.x; e.y = sim.ship.y - 5; e.hp = 1;
+      e.kind = 0; e.phase = 0; e.hit = 0;
       return shooter.step(sim, t, EMPTY_INPUT);
     };
     s = hit(s, 1);
     expect(s.ship.hp).toBe(2);
-    expect(s.ship.flash).toBeGreaterThan(0);
-    // during i-frames the same setup does NOT hit again
+    expect(s.ship.shield).toBeGreaterThan(0);
+    // during the shield window the same setup does NOT hit again
     s = hit(s, 2);
     expect(s.ship.hp).toBe(2);
-    // burn off i-frames then hit twice more
+    // burn off the shield then hit twice more
     let t = 3;
-    while (s.ship.flash > 0 && t < 100) {
+    while (s.ship.shield > 0 && t < 200) {
       t++;
       s = shooter.step(s, t, EMPTY_INPUT);
     }
     s = hit(s, ++t);
     expect(s.ship.hp).toBe(1);
-    while (s.ship.flash > 0 && t < 200) {
+    while (s.ship.shield > 0 && t < 400) {
       t++;
       s = shooter.step(s, t, EMPTY_INPUT);
     }
@@ -111,6 +143,17 @@ describe('shooter core', () => {
     const snap = JSON.stringify(s);
     s = shooter.step(s, 999, IN({ dx: 1 }));
     expect(JSON.stringify(s)).toBe(snap); // dead sims freeze
+  });
+
+  it('waves spawn staggered above the fold (no simultaneous pop)', () => {
+    let s = shooter.init(9);
+    s = shooter.step(s, 90, EMPTY_INPUT); // first wave is due at tick 90
+    const alive = s.enemies.filter((e) => e.alive);
+    expect(alive.length).toBeGreaterThanOrEqual(2);
+    for (let k = 1; k < alive.length; k++) {
+      expect(alive[k]!.y).toBeLessThan(alive[k - 1]!.y); // trailing above
+    }
+    for (const e of alive) expect(e.y).toBeLessThan(0); // off-screen entry
   });
 
   it('determinism: same seed + same input schedule → identical score', () => {
@@ -122,8 +165,12 @@ describe('shooter core', () => {
       while (!sim.dead && t < 3600) { // match replayRun's 60 s cap
         t++;
         const dx = rng() < 0.3 ? (rng() < 0.5 ? -1 : 1) : 0;
-        const input = IN({ dx });
-        if (dx !== 0) sched.push({ tick: t, input });
+        const dy = rng() < 0.2 ? (rng() < 0.5 ? -1 : 1) : 0;
+        const hold = rng() < 0.4;
+        const input = IN({ dx, dy, hold });
+        if (dx !== 0 || dy !== 0 || hold !== false) {
+          sched.push({ tick: t, input });
+        }
         sim = shooter.step(sim, t, input);
       }
       const a = replayRun(shooter, seed, sched);
@@ -144,7 +191,8 @@ describe('shooter core', () => {
       while (!sim.dead && t < 3600) {
         t++;
         const dx = rng() < 0.2 ? (rng() < 0.5 ? -1 : 1) : 0;
-        sim = shooter.step(sim, t, IN({ dx }));
+        const hold = rng() < 0.35;
+        sim = shooter.step(sim, t, IN({ dx, hold }));
       }
       ended++;
     }

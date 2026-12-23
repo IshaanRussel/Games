@@ -67,7 +67,12 @@
 
 .cb-who { width: 3.5em; flex: none; }
 .cb-code { letter-spacing: 0.35em; }
-.cb-res { flex: 1; text-align: right; }
+.cb-res { flex: 1; text-align: right; letter-spacing: 0.18em; }
+
+/* wordle-style pegs: bulls are bright and hit; cows are dimmer rings */
+.peg-b { color: var(--accent); text-shadow: 0 0 6px var(--glow); }
+.peg-c { color: var(--ink); opacity: 0.75; }
+.peg-none { color: var(--muted); opacity: 0.6; }
 
 .cb-blink {
   animation: cb-blink 1s steps(2, jump-none) infinite;

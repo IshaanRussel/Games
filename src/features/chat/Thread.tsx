@@ -23,11 +23,12 @@ export interface Message {
   created_at: string;
   read_at: string | null;
   pending?: boolean;
+  sender_name?: string | null;
 }
 
 interface ThreadInfo {
   id: string;
-  kind: 'dm' | 'match';
+  kind: 'dm' | 'match' | 'general';
   members: { user_id: string; display_name: string; username: string; avatar_id: number; avatar_color: number }[];
 }
 
@@ -40,13 +41,17 @@ function useThread(threadId: string) {
       const { data: t, error: te } = await supabase
         .from('threads')
         .select('id, kind')
-      .eq('id', threadId)
-      .maybeSingle();
+        .eq('id', threadId)
+        .maybeSingle();
       if (te) {
         netError(te, 'load thread');
         return null;
       }
       if (!t) return null;
+      /* the general room has no membership rows — it's a group chat */
+      if (t.kind === 'general') {
+        return { id: t.id, kind: 'general', members: [] } as ThreadInfo;
+      }
       const { data: members, error: me_err } = await supabase
         .from('thread_members')
         .select('user_id, profiles!inner(display_name, username, avatar_id, avatar_color)')
@@ -62,7 +67,7 @@ function useThread(threadId: string) {
         avatar_id: (m.profiles as Record<string, unknown>).avatar_id as number,
         avatar_color: (m.profiles as Record<string, unknown>).avatar_color as number,
       }));
-      return { id: t.id, kind: t.kind as 'dm' | 'match', members: rows } as ThreadInfo;
+      return { id: t.id, kind: t.kind as 'dm' | 'match' | 'general', members: rows } as ThreadInfo;
     },
   });
 }
@@ -76,7 +81,7 @@ function useMessages(threadId: string) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('messages')
-        .select('id, thread_id, sender_id, kind, body, payload, created_at, read_at')
+        .select('id, thread_id, sender_id, kind, body, payload, created_at, read_at, profiles(display_name)')
         .eq('thread_id', threadId)
         .order('created_at', { ascending: true })
         .limit(200);
@@ -84,7 +89,11 @@ function useMessages(threadId: string) {
         netError(error, 'load messages');
         return [];
       }
-      return (data ?? []) as Message[];
+      return (data ?? []).map((m: Record<string, unknown>) => ({
+        ...m,
+        sender_name:
+          (m.profiles as Record<string, unknown> | null)?.display_name ?? null,
+      })) as Message[];
     },
   });
 
@@ -146,8 +155,10 @@ export function Thread() {
   }
 
   const peer =
-    thread.data.members.find((m) => m.user_id !== me) ??
-    thread.data.members[0]!;
+    thread.data.kind === 'general'
+      ? null
+      : thread.data.members.find((m) => m.user_id !== me) ?? thread.data.members[0]!;
+  const isGeneral = thread.data.kind === 'general';
 
   const send = async () => {
     const body = draft.trim();
@@ -170,17 +181,26 @@ export function Thread() {
   return (
     <section className="thread">
       <header className="th-head">
-        <IconButton icon="back" label="Back" onClick={() => go(-1)} size={36} />
-        <Avatar
-          id={peer.avatar_id}
-          color={peer.avatar_color}
-          size={32}
-          name={peer.display_name}
-        />
-        <div className="th-meta">
-          <span className="th-name">{peer.display_name}</span>
-          <span className="th-user num">@{peer.username}</span>
-        </div>
+        <IconButton icon="back" label="Back" onClick={() => { if (isGeneral) go('/chat'); else go(-1); }} size={36} />
+        {peer ? (
+          <>
+            <Avatar
+              id={peer.avatar_id}
+              color={peer.avatar_color}
+              size={32}
+              name={peer.display_name}
+            />
+            <div className="th-meta">
+              <span className="th-name">{peer.display_name}</span>
+              <span className="th-user num">@{peer.username}</span>
+            </div>
+          </>
+        ) : (
+          <div className="th-meta">
+            <span className="th-name">General</span>
+            <span className="th-user">everyone signed in</span>
+          </div>
+        )}
       </header>
 
       <div className="th-scroll">
@@ -199,6 +219,11 @@ export function Thread() {
                   m.pending ? ' pending' : ''
                 }`}
               >
+                {isGeneral && m.sender_id !== me && (
+                  <span className="bubble-who">
+                    {m.sender_name ?? 'player'}
+                  </span>
+                )}
                 {m.body}
               </div>
             )

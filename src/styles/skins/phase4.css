@@ -1,0 +1,119 @@
+/* phase4.css — the five Phase 4 game skins (request C):
+   Reversi · Aquarium, Memory Match · Polaroid Album, Five ·
+   Typewriter, Brick Buster · Clay, Draw & Guess · Sketchbook.
+   Same [data-skin] variable layer the other skins use. */
+
+/* ── Reversi · Aquarium ──────────────────────────────────────────── */
+
+[data-skin='reversi'] {
+  --bg: #062831;
+  --bg-alt: #0a3c48;
+  --bg-2: #0e4a58;
+  --ink: #e6f7f2;
+  --ink-2: #c4e5dc;
+  --muted: #7da9a3;
+  --line: rgba(125, 226, 209, 0.25);
+  --accent: #7de2d1;
+  --accent-2: #4fd1c5;
+  --ok: #7de2d1;
+  --danger: #ff7c9c;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --border: 2px;
+  --font-display: 'Quicksand', 'Fredoka', system-ui, sans-serif;
+  --font-ui: 'Quicksand', system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --glow: rgba(125, 226, 209, 0.35);
+}
+
+/* ── Memory Match · Polaroid Album ───────────────────────────────── */
+
+[data-skin='memory-match'] {
+  --bg: #f5efe0;
+  --bg-alt: #efe7d3;
+  --bg-2: #e8dec6;
+  --ink: #1a1a1a;
+  --ink-2: #3d3d3d;
+  --muted: #8a8272;
+  --line: #d9cfb8;
+  --accent: #d94f3d;
+  --accent-2: #2f6b4f;
+  --ok: #2f6b4f;
+  --danger: #b33a3a;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --border: 1px;
+  --font-display: 'Rock Salt', 'Caveat', cursive;
+  --font-ui: 'Caveat', Georgia, serif;
+  --font-mono: ui-monospace, monospace;
+  --glow: none;
+}
+
+/* ── Five · Typewriter ───────────────────────────────────────────── */
+
+[data-skin='five'] {
+  --bg: #f0e7d5;
+  --bg-alt: #e6dcc3;
+  --bg-2: #ded2b5;
+  --ink: #2a1b0f;
+  --ink-2: #4a3826;
+  --muted: #8a7657;
+  --line: #c9b990;
+  --accent: #7a4f2a;
+  --accent-2: #a0522d;
+  --ok: #5a7d4a;
+  --danger: #8b3a2a;
+  --radius: 4px;
+  --radius-sm: 2px;
+  --border: 2px;
+  --font-display: 'Special Elite', 'Skin Mono', ui-monospace, monospace;
+  --font-ui: 'Special Elite', 'JetBrains Mono', ui-monospace, monospace;
+  --font-mono: 'Special Elite', ui-monospace, monospace;
+  --glow: none;
+}
+
+/* ── Brick Buster · Clay ──────────────────────────────────────────── */
+
+[data-skin='brick-buster'] {
+  --bg: #ffe4c4;
+  --bg-alt: #ffd9b8;
+  --bg-2: #ffcfab;
+  --ink: #8b5a3c;
+  --ink-2: #a26e4e;
+  --muted: #c09a7c;
+  --line: #e8b58e;
+  --accent: #e85d75;
+  --accent-2: #e8a54e;
+  --ok: #6faf7c;
+  --danger: #d64550;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --border: 2px;
+  --font-display: 'Shrikhand', 'Fredoka', system-ui, sans-serif;
+  --font-ui: 'Fredoka', system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --glow: none;
+}
+
+/* ── Draw & Guess · Sketchbook ────────────────────────────────────── */
+
+[data-skin='draw-guess'] {
+  --bg: #faf7f0;
+  --bg-alt: #f2ede2;
+  --bg-2: #eae4d5;
+  --ink: #1a1a1a;
+  --ink-2: #3d3d3d;
+  --muted: #8a8a8a;
+  --line: #d8d2c4;
+  --accent: #e63946;
+  --accent-2: #2b6cb0;
+  --ok: #2f855a;
+  --danger: #c53030;
+  --radius: 8px;
+  --radius-sm: 5px;
+  --border: 1px;
+  --font-display: 'Architects Daughter', 'Caveat', cursive;
+  --font-ui: 'Caveat', Georgia, serif;
+  --font-mono: ui-monospace, monospace;
+  --glow: none;
+}

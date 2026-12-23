@@ -13,10 +13,12 @@ import { makeRng } from '../../games/core/rng';
 import { useSessionStore } from '../auth/useSessionStore';
 import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
+import { Segmented } from '../../ui/Segmented';
 import { play as sfx, buzz } from '../../lib/sound';
 import './Solo.css';
 import { acquireWake, releaseWake } from '../../lib/wake';
 import { useRaceGameModule, useStartAt, reportRun } from '../../games/core/RaceRun';
+import { GameChatDock } from '../chat/GameChatDock';
 export function SoloScreen() {
   const { gameId } = useParams();
   const go = useNavigate();
@@ -26,6 +28,12 @@ export function SoloScreen() {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 2 ** 30));
   const engine = useGameEngine(gameId ?? null);
   const [state, setState] = useState<unknown | null>(null);
+  const [dockOpen, setDockOpen] = useState(false);
+  /* which game the current `state` belongs to — guards the render
+     against the stale-state race when the route's gameId changes but
+     the effect hasn't re-initialised yet (SPA navigation between
+     /solo pages) */
+  const stateTag = useRef<string>('');
   const recorded = useRef(false);
   const [showWord, setShowWord] = useState<string | null>(null);
 
@@ -33,6 +41,64 @@ export function SoloScreen() {
     applySkin(game?.meta.skinId ?? null);
     return () => applySkin(null);
   }, [game]);
+
+  /* ── codebreaker solo: a real SET phase. The player commits their own
+     secret first; the bot's secret is drawn from the seed. Until the
+     player commits, the board runs in 'set' mode with a placeholder
+     state (empty log). */
+  const [cbSecret, setCbSecret] = useState<Code | null>(null);
+  const cbBotSecret = useMemo<Code>(() => {
+    if (gameId !== 'codebreaker') return [0, 1, 2, 3];
+    const rng = makeRng(seed ^ 0x5eed);
+    const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const out: number[] = [];
+    while (out.length < 4) {
+      const i = rng.int(pool.length);
+      out.push(pool.splice(i, 1)[0]!);
+    }
+    return out as Code;
+  }, [gameId, seed]);
+  const onCbSecret = (code: Code) => {
+    setCbSecret(code);
+  };
+
+  useEffect(() => {
+    if (gameId === 'codebreaker') setCbSecret(null);
+  }, [gameId, seed]);
+
+  /* ── difficulty (solo): supported by tic-tac-toe (bot strength),
+     sliding-puzzle (board size) and reversi (bot strength). Persisted
+     per game. ── */
+  type Diff = 'easy' | 'normal' | 'hard';
+  const DIFF_GAMES: ['tic-tac-toe', 'sliding-puzzle', 'reversi'] = [
+    'tic-tac-toe',
+    'sliding-puzzle',
+    'reversi',
+  ];
+  const supportsDiff = DIFF_GAMES.includes(
+    gameId as 'tic-tac-toe' | 'sliding-puzzle' | 'reversi'
+  );
+  const [diff, setDiff] = useState<Diff>('normal');
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(`yn.diff.${gameId}`) as Diff | null;
+      if (saved === 'easy' || saved === 'normal' || saved === 'hard') {
+        setDiff(saved);
+      } else {
+        setDiff('normal');
+      }
+    } catch {
+      setDiff('normal');
+    }
+  }, [gameId]);
+  const changeDiff = (d: Diff) => {
+    setDiff(d);
+    try {
+      localStorage.setItem(`yn.diff.${gameId}`, d);
+    } catch {
+      /* private mode */
+    }
+  };
 
   /* wake lock while a run is live (§13) */
   useEffect(() => {
@@ -62,33 +128,26 @@ export function SoloScreen() {
   };
 
   useEffect(() => {
-    if (!engine) return;
-    // codebreaker needs two secrets; in solo the bot's secret is the
-    // target — derive both from the seed so the round is reproducible.
+    if (!engine || engine.id !== gameId) return; // engine must match the route
+    // codebreaker needs two secrets: the player's own (from the SET
+    // phase) and the bot's (seeded, reproducible). While the player
+    // hasn't committed yet, a placeholder state keeps the board alive.
     const config: Record<string, unknown> =
       gameId === 'codebreaker'
-        ? (() => {
-            const rng = makeRng(seed);
-            const pick = () => {
-              const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-              const out: number[] = [];
-              while (out.length < 4) {
-                const i = rng.int(pool.length);
-                out.push(pool.splice(i, 1)[0]!);
-              }
-              return out as [number, number, number, number];
-            };
-            return { secretP1: pick(), secretP2: pick() };
-          })()
+        ? { secretP1: cbSecret ?? [0, 1, 2, 3], secretP2: cbBotSecret }
         : {};
     setState(engine.game.init(seed, config));
+    stateTag.current = gameId ?? '';
     recorded.current = false;
     setShowWord(null);
-  }, [engine, seed, gameId]);
+  }, [engine, seed, gameId, cbSecret, cbBotSecret]);
 
   const status = useMemo(
-    () => (state && engine ? engine.game.status(state) : null),
-    [state, engine]
+    () =>
+      state && engine && stateTag.current === gameId
+        ? engine.game.status(state)
+        : null,
+    [state, engine, gameId]
   );
 
   /* finish: record solo, play sfx, offer another round */
@@ -134,10 +193,13 @@ export function SoloScreen() {
     );
   }
 
-  const myTurnNow = state && engine ? engine.game.turnOf(state) === 'p1' : false;
+  const myTurnNow =
+    state && engine && stateTag.current === gameId
+      ? engine.game.turnOf(state) === 'p1'
+      : false;
 
   const onMove = (action: unknown) => {
-    if (!state || !engine) return;
+    if (!state || !engine || stateTag.current !== gameId) return;
     let next;
     try {
       next = engine.game.apply(state, action, 'p1');
@@ -151,15 +213,40 @@ export function SoloScreen() {
     // bot replies if the game continues and it is bot's turn
     const after = engine.game.status(next);
     if (!after.over && engine.game.turnOf(next) === 'p2') {
-      // small delay so the move lands visibly first
+      // small delay so the move lands visibly first; codebreaker gets a
+      // longer beat so the player can actually read their feedback
+      const delay = gameId === 'codebreaker' ? 1400 : 460;
       setTimeout(() => {
         setState((cur: unknown) => {
           if (!cur || engine.game.turnOf(cur) !== 'p2') return cur;
-          const botAction = engine.bot.decide(
-            cur,
-            'p2',
-            () => makeRng(seed + 17)()
-          );
+          /* difficulty for tic-tac-toe: the bot blunders sometimes on
+             easy/normal (random legal move); hard is the unbeatable
+             minimax. */
+          let botAction: unknown = null;
+          if (gameId === 'tic-tac-toe' && diff !== 'hard') {
+            const roll = Math.random();
+            if (roll < (diff === 'easy' ? 0.65 : 0.3)) {
+              const cells = emptyCells((cur as TttState).board);
+              if (cells.length > 0) {
+                botAction = { cell: cells[Math.floor(Math.random() * cells.length)]! };
+              }
+            }
+          }
+          if (gameId === 'reversi' && diff !== 'normal') {
+            /* easy = random legal, hard = 2-ply minimax */
+            const rng = () => makeRng(seed + 17)();
+            botAction =
+              diff === 'easy'
+                ? reversiBotEasy(cur as RevState, 'p2', rng)
+                : reversiBotHard(cur as RevState, 'p2', rng);
+          }
+          if (!botAction) {
+            botAction = engine.bot.decide(
+              cur,
+              'p2',
+              () => makeRng(seed + 17)()
+            );
+          }
           try {
             return engine.game.apply(cur, botAction, 'p2');
           } catch {
@@ -167,7 +254,7 @@ export function SoloScreen() {
           }
         });
         sfx('place');
-      }, 460);
+      }, delay);
     }
   };
 
@@ -189,6 +276,28 @@ export function SoloScreen() {
         </h1>
       </header>
 
+      {supportsDiff ? (
+        <div className="solo-diff">
+          <Segmented
+            ariaLabel="Difficulty"
+            options={[
+              { value: 'easy' as const, label: 'Easy' },
+              { value: 'normal' as const, label: 'Normal' },
+              { value: 'hard' as const, label: 'Hard' },
+            ]}
+            value={diff}
+            onChange={changeDiff}
+          />
+          <p className="solo-diff-note">
+            {gameId === 'tic-tac-toe'
+              ? 'Easy lets the bot slip. Hard never loses.'
+              : gameId === 'reversi'
+                ? 'Easy plays at random. Hard looks two moves ahead.'
+                : 'Easy 3×3 · Normal 4×4 · Hard 5×5. Switching restarts the board.'}
+          </p>
+        </div>
+      ) : null}
+
       <div className="solo-board">
         {isRace ? (
           raceMod && raceStartAt ? (
@@ -196,19 +305,34 @@ export function SoloScreen() {
               key={seed}
               seed={seed}
               startAt={raceStartAt}
+              difficulty={diff}
               onFinish={onRaceFinish}
             />
           ) : (
             <p className="solo-wait">Warming up…</p>
           )
-        ) : state && Board ? (
-          <Board
-            state={state}
-            myTurn={myTurnNow}
-            me="p1"
-            onMove={onMove}
-            lastAction={null}
-          />
+        ) : state && Board && stateTag.current === gameId ? (
+          gameId === 'codebreaker' ? (
+            <CbBoard
+              state={state as CbState}
+              myTurn={!!cbSecret && myTurnNow}
+              me="p1"
+              onMove={onMove as (g: Guess) => void}
+              lastAction={null}
+              phase={cbSecret ? 'guess' : 'set'}
+              mySecret={cbSecret}
+              onSecret={onCbSecret}
+              opponentCommit={null}
+            />
+          ) : (
+            <Board
+              state={state}
+              myTurn={myTurnNow}
+              me="p1"
+              onMove={onMove}
+              lastAction={null}
+            />
+          )
         ) : null}
       </div>
 
@@ -229,7 +353,16 @@ export function SoloScreen() {
             tonight {session[0]}–{session[1]}
           </span>
         ) : null}
+        <button
+          type="button"
+          className="m-chat-pill"
+          onClick={() => setDockOpen(true)}
+        >
+          Chat
+        </button>
       </footer>
+
+      {dockOpen && <GameChatDock onClose={() => setDockOpen(false)} />}
 
       {(isRace ? raceOut : showWord) && (
         <div className="solo-result" role="alertdialog" aria-label="Result">
@@ -269,10 +402,17 @@ import { fir } from '../../games/four-in-a-row/core';
 import { firBot } from '../../games/four-in-a-row/bot';
 import { dab } from '../../games/dots-and-boxes/core';
 import { dabBot } from '../../games/dots-and-boxes/bot';
-import { cb } from '../../games/codebreaker/core';
+import { cb, type Code, type CbState, type Guess } from '../../games/codebreaker/core';
 import { cbBot } from '../../games/codebreaker/bot';
+import { CbBoard } from '../../games/codebreaker/ui';
+import { reversi, type RevState, type RevMove } from '../../games/reversi/core';
+import { reversiBot, reversiBotEasy, reversiBotHard } from '../../games/reversi/bot';
+import { emptyCells, type TttState } from '../../games/tic-tac-toe/core';
 
 interface Engine {
+  id: string; // the gameId this engine was loaded FOR — guards
+  // against the stale-engine race when the route's gameId changes
+  // before the new engine has loaded
   Board: React.ComponentType<{
     state: unknown;
     myTurn: boolean;
@@ -305,6 +445,7 @@ function useGameEngine(gameId: string | null): Engine | null {
         'four-in-a-row': () => import('../../games/four-in-a-row/ui'),
         'dots-and-boxes': () => import('../../games/dots-and-boxes/ui'),
         codebreaker: () => import('../../games/codebreaker/ui'),
+        reversi: () => import('../../games/reversi/ui'),
       };
       const loader = map[gameId];
       if (!loader) return;
@@ -313,14 +454,17 @@ function useGameEngine(gameId: string | null): Engine | null {
         gameId === 'tic-tac-toe' ? ttt
         : gameId === 'four-in-a-row' ? fir
         : gameId === 'dots-and-boxes' ? dab
+        : gameId === 'reversi' ? reversi
         : cb;
       const bot =
         gameId === 'tic-tac-toe' ? tttBot
         : gameId === 'four-in-a-row' ? firBot
         : gameId === 'dots-and-boxes' ? dabBot
+        : gameId === 'reversi' ? reversiBot
         : cbBot;
       if (alive) {
         setEngine({
+          id: gameId,
           Board: mod.default as Engine['Board'],
           game: game as unknown as Engine['game'],
           bot: bot as unknown as Engine['bot'],

@@ -10,6 +10,11 @@ export type GameIconId =
   | 'four-in-a-row'
   | 'dots-and-boxes'
   | 'codebreaker'
+  | 'reversi'
+  | 'memory-match'
+  | 'five'
+  | 'brick-buster'
+  | 'draw-guess'
   | 'reaction-duel'
   | 'snake'
   | 'sliding-puzzle'
@@ -62,6 +67,54 @@ const PATHS: Record<GameIconId, ReactNode> = {
       <rect x="17.6" y="8.5" width="3.6" height="5" rx="1.1" data-fill />
       <path d="m6 17.5 2.2 2.2 4.8-5" />
       <path d="M16.5 19.5h4" />
+    </>
+  ),
+  /* 8×8 frame, one light disc mid-flip over a dark one */
+  reversi: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="1.6" />
+      <circle cx="12" cy="12" r="4.2" data-fill />
+      <ellipse cx="12" cy="8.2" rx="4.2" ry="1.7" />
+      <path d="M7.8 8.2c0 3 1.9 5.8 4.2 5.8s4.2-2.8 4.2-5.8" />
+    </>
+  ),
+  /* two instant-photo frames, one flipped to its picture (heart) */
+  'memory-match': (
+    <>
+      <rect x="4" y="5.5" width="7.2" height="8.6" rx="1" />
+      <rect x="12.8" y="5.5" width="7.2" height="8.6" rx="1" />
+      <rect x="5.2" y="6.7" width="4.8" height="4.4" />
+      <path d="M13.9 11.4c-1.6-1.3-2.4-2.3-2.4-3.3 0-.8.6-1.4 1.4-1.4.5 0 1 .3 1 .8 0-.5.5-.8 1-.8.8 0 1.4.6 1.4 1.4 0 1-.8 2-2.4 3.3z" data-fill />
+      <path d="M8.9 16.8h6.2" />
+    </>
+  ),
+  /* five letter tiles, the middle one stamped through */
+  five: (
+    <>
+      <rect x="3.2" y="9.2" width="4.2" height="5.6" rx="0.8" />
+      <rect x="9.9" y="9.2" width="4.2" height="5.6" rx="0.8" data-fill />
+      <rect x="16.6" y="9.2" width="4.2" height="5.6" rx="0.8" />
+      <path d="M5.3 5.3v2.4M18.7 5.3v2.4M12 5.3v2.4" />
+      <path d="M5 14.8h3.6M15.4 14.8H19" />
+    </>
+  ),
+  /* a brick row, a ball mid-bounce, the paddle beneath */
+  'brick-buster': (
+    <>
+      <rect x="3.5" y="5" width="5" height="3" rx="1.4" />
+      <rect x="9.5" y="5" width="5" height="3" rx="1.4" data-fill />
+      <rect x="15.5" y="5" width="5" height="3" rx="1.4" />
+      <circle cx="12" cy="12.4" r="1.6" data-fill />
+      <path d="M10.4 10.9 8.8 9.3M13.6 10.9l1.6-1.6" />
+      <rect x="7.5" y="18" width="9" height="2.4" rx="1.2" />
+    </>
+  ),
+  /* a pencil drawing a looping stroke, a question mark beside it */
+  'draw-guess': (
+    <>
+      <path d="M4.5 18.5c3 0 3-5 6-5s2 4.5 5 4.5c2 0 2.5-1.5 4-1.5" />
+      <path d="m15.8 4.4 3.4 3.4-4.6 1.2 1.2-4.6z" data-fill />
+      <path d="m15 8.2-7.6 7.6-1.2 3 3-1.2 7.6-7.6" />
     </>
   ),
   /* bolt inside a duel ring */

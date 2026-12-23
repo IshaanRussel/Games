@@ -70,3 +70,41 @@ export const shooterBot: RaceBotSpec = {
     return 1200 + (h % 900);
   },
 };
+
+/* Memory Match: most players clear 8 pairs in 14–24 flips. */
+export const memoryBot: RaceBotSpec = {
+  finalScore(seed, _rng) {
+    void _rng;
+    const h = (seed * 2654435761 + 12345) >>> 0;
+    const band = h % 100;
+    if (band < 15) return 8; // a lucky run
+    if (band < 60) return 7 + (h % 2);
+    return 6 + (h % 2);
+  },
+};
+
+/* Five (word duel): 2–4 guesses typical; 6 = didn't get it. */
+export const fiveBot: RaceBotSpec = {
+  finalScore(seed, _rng) {
+    void _rng;
+    const h = (seed * 1103515245 + 54321) >>> 0;
+    const band = h % 100;
+    if (band < 10) return 6; // missed it
+    if (band < 45) return 4;
+    if (band < 80) return 3;
+    return 2;
+  },
+};
+
+/* Brick Buster: 300–1600 points, lives left add a bonus. */
+export const brickBot: RaceBotSpec = {
+  finalScore(seed, _rng) {
+    void _rng;
+    const h = (seed * 1664525 + 777) >>> 0;
+    const band = h % 100;
+    if (band < 15) return 150 + (h % 150);
+    if (band < 55) return 400 + (h % 350);
+    if (band < 85) return 750 + (h % 400);
+    return 1150 + (h % 450);
+  },
+};

@@ -1,0 +1,191 @@
+/* motion.css — the animation layer (request B). A shared set of
+   keyframes + two utility classes (.mo-press on interactive elements,
+   .mo-pop on things that appear), then a per-skin motion personality:
+   every game's buttons, cards and menus move differently (hover lift,
+   press sink, focus glow), tuned to each skin's character. All effects
+   are short (90–220 ms) and respect prefers-reduced-motion. */
+
+/* ── shared keyframes ────────────────────────────────────────────── */
+
+@keyframes mo-pop-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes mo-rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes mo-slide-in {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes mo-wiggle {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50%      { transform: rotate(1.2deg); }
+}
+@keyframes mo-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+@keyframes mo-shake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-2px); }
+  75%      { transform: translateX(2px); }
+}
+@keyframes mo-blink-soft {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+/* base utility: interactive elements everywhere get a tactile press */
+.mo-press {
+  transition: transform 110ms ease, filter 110ms ease;
+}
+.mo-press:active {
+  transform: scale(0.96);
+}
+
+.mo-pop {
+  animation: mo-pop-in 180ms ease-out both;
+}
+
+/* ── default app personality (no skin) ───────────────────────────── */
+
+:root:not([data-skin]) .mo-hover:hover,
+[data-skin=''] .mo-hover:hover { transform: translateY(-1px); }
+
+/* ── per-skin personalities: hover + press per game ───────────────── */
+
+/* Tic Tac Toe · Terminal — keys click like a mechanical keyboard */
+[data-skin='tic-tac-toe'] .mo-hover:hover {
+  transform: translateY(0);
+  filter: brightness(1.35);
+}
+[data-skin='tic-tac-toe'] .mo-hover:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* Four in a Row · Bubblegum — squash & stretch */
+[data-skin='four-in-a-row'] .mo-hover:hover {
+  transform: translateY(-2px) scale(1.02);
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-skin='four-in-a-row'] .mo-hover:active {
+  transform: translateY(1px) scale(0.94, 0.88);
+}
+
+/* Dots & Boxes · Notebook — a lifted paper corner */
+[data-skin='dots-and-boxes'] .mo-hover:hover {
+  transform: translateY(-1px) rotate(-0.4deg);
+  box-shadow: 2px 3px 0 rgba(43, 78, 140, 0.18);
+}
+[data-skin='dots-and-boxes'] .mo-hover:active {
+  transform: translateY(0) rotate(0deg);
+  box-shadow: none;
+}
+
+/* Codebreaker · CRT — a slow phosphor pulse */
+[data-skin='codebreaker'] .mo-hover:hover {
+  animation: mo-blink-soft 900ms ease-in-out;
+}
+
+/* Reaction Duel · Hazard — hard snap, no easing sugar */
+[data-skin='reaction-duel'] .mo-hover:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--accent);
+  transition: all 70ms steps(2);
+}
+[data-skin='reaction-duel'] .mo-hover:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* Snake · Dot Matrix — chunky pixel hop */
+[data-skin='snake'] .mo-hover:hover {
+  transform: translateY(-2px);
+  image-rendering: pixelated;
+  transition: transform 90ms steps(2);
+}
+[data-skin='snake'] .mo-hover:active {
+  transform: translateY(2px);
+}
+
+/* 2048 · Ledger — a smooth confident lift */
+[data-skin='2048-race'] .mo-hover:hover {
+  transform: translateY(-1px);
+  transition: transform 140ms ease-out;
+}
+
+/* Flappy · Kiddy — bubbly bob while hovering */
+[data-skin='flappy-duel'] .mo-hover:hover {
+  animation: mo-bob 700ms ease-in-out;
+}
+
+/* Sliding Puzzle · Museum — the frame steps forward */
+[data-skin='sliding-puzzle'] .mo-hover:hover {
+  transform: scale(1.015);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transition: all 160ms ease;
+}
+
+/* Space Shooter · Deep Field — thruster glow + drift */
+[data-skin='space-shooter'] .mo-hover:hover {
+  transform: translateY(-1px);
+  filter: drop-shadow(0 0 6px var(--accent));
+  transition: transform 130ms ease, filter 130ms ease;
+}
+
+/* Reversi · Aquarium — glass tile bubble-lift */
+[data-skin='reversi'] .mo-hover:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 4px 8px rgba(125, 226, 209, 0.25));
+}
+
+/* Memory Match · Polaroid — the photo tilts in an album */
+[data-skin='memory-match'] .mo-hover:hover {
+  transform: rotate(-1.5deg) scale(1.03);
+  box-shadow: 0 4px 10px rgba(26, 26, 26, 0.22);
+  transition: transform 150ms ease;
+}
+
+/* Five · Typewriter — the key stamps down */
+[data-skin='five'] .mo-hover:hover {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 0 rgba(42, 27, 15, 0.35);
+}
+
+/* Brick Buster · Clay — a soft thumbprint squish */
+[data-skin='brick-buster'] .mo-hover:hover {
+  transform: scale(1.04);
+  filter: saturate(1.1);
+  transition: transform 150ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+/* Draw & Guess · Sketchbook — the pencil sketch jitters */
+[data-skin='draw-guess'] .mo-hover:hover {
+  animation: mo-wiggle 350ms ease-in-out;
+}
+
+/* ── result screens pop everywhere ──────────────────────────────── */
+
+.mo-result-in {
+  animation: mo-pop-in 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.mo-nudge {
+  animation: mo-shake 260ms ease-in-out;
+}
+
+/* ── accessibility: all of the above collapses to nothing ────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-press,
+  .mo-hover,
+  .mo-pop,
+  .mo-result-in,
+  .mo-nudge {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

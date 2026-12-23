@@ -21,7 +21,7 @@ import { TimerRing } from '../../ui/TimerRing';
 import { pushToast } from '../../ui/Toast';
 import { play as sfx, buzz } from '../../lib/sound';
 import { ResultOverlay } from './ResultOverlay';
-import { MatchChat } from './MatchChat';
+import { GameChatDock } from '../chat/GameChatDock';
 import type { PlayerId } from '../../games/core/types';
 import './Match.css';
 import { acquireWake, releaseWake } from '../../lib/wake';
@@ -60,6 +60,9 @@ const RACE_IDS: Record<string, true> = {
   'flappy-duel': true,
   '2048-race': true,
   'space-shooter': true,
+  'memory-match': true,
+  five: true,
+  'brick-buster': true,
 };
 
 export function MatchScreen() {
@@ -69,7 +72,7 @@ export function MatchScreen() {
   const qc = useQueryClient();
   const profile = useSessionStore((s) => s.profile);
   const [now, setNow] = useState(() => Date.now());
-  const [chatOpen, setChatOpen] = useState(false);
+  const [dockOpen, setDockOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const [sessionScore, setSessionScore] = useState<[number, number]>([0, 0]);
@@ -231,7 +234,15 @@ export function MatchScreen() {
   const replayed = useMemo(() => {
     if (!gameModule?.game || !match) return null;
     try {
-      return replay(gameModule.game, match.seed, match.config ?? {}, events);
+      let config = match.config ?? {};
+      /* codebreaker friend matches may have been created without
+         secrets in config; derive both from the match seed so the
+         replay works (both clients derive the same pair) instead of
+         erroring. */
+      if (match.game_id === 'codebreaker' && !config.secretP1 && !config.secretP2) {
+        config = { ...config, ...cbSecretsFromSeed(match.seed) };
+      }
+      return replay(gameModule.game, match.seed, config, events);
     } catch (e) {
       netError(e, 'replay');
       return null;
@@ -490,13 +501,35 @@ export function MatchScreen() {
             </div>
           )
         ) : match.status === 'playing' && Board && replayed ? (
-          <Board
-            state={replayed.state}
-            myTurn={myTurnNow}
-            me={mePlayer}
-            onMove={(a) => void submit(a)}
-            lastAction={lastMove}
-          />
+          match.game_id === 'codebreaker' ? (
+            <CbBoard
+              state={replayed.state as CbState}
+              myTurn={myTurnNow}
+              me={mePlayer ?? 'p1'}
+              onMove={(a) => void submit(a)}
+              lastAction={lastMove as Guess | null}
+              phase="guess"
+              mySecret={
+                mePlayer === 'p1'
+                  ? ((match.config ?? {}).secretP1 as Code | undefined) ??
+                    cbSecretsFromSeed(match.seed).secretP1
+                  : ((match.config ?? {}).secretP2 as Code | undefined) ??
+                    cbSecretsFromSeed(match.seed).secretP2
+              }
+              onSecret={() => {
+                /* the match flow uses seed-derived secrets; no local set */
+              }}
+              opponentCommit={null}
+            />
+          ) : (
+            <Board
+              state={replayed.state}
+              myTurn={myTurnNow}
+              me={mePlayer}
+              onMove={(a) => void submit(a)}
+              lastAction={lastMove}
+            />
+          )
         ) : match.status === 'finished' ? (
           <div className="m-done" />
         ) : (
@@ -532,19 +565,13 @@ export function MatchScreen() {
         <button
           type="button"
           className="m-chat-pill"
-          onClick={() => setChatOpen(true)}
+          onClick={() => setDockOpen(true)}
         >
           Chat
         </button>
       </footer>
 
-      {chatOpen && (
-        <MatchChat
-          matchId={match.id}
-          onClose={() => setChatOpen(false)}
-          channel={ch}
-        />
-      )}
+      {dockOpen && <GameChatDock onClose={() => setDockOpen(false)} />}
 
       {(isRace ? raceResult || match.result : showResult && match.result) && (
         <ResultOverlay
@@ -583,8 +610,13 @@ import type { FirState, Drop } from '../../games/four-in-a-row/core';
 import { fir } from '../../games/four-in-a-row/core';
 import type { DabState, Edge } from '../../games/dots-and-boxes/core';
 import { dab } from '../../games/dots-and-boxes/core';
-import type { CbState, Guess } from '../../games/codebreaker/core';
+import type { CbState, Guess, Code } from '../../games/codebreaker/core';
 import { cb } from '../../games/codebreaker/core';
+import { CbBoard } from '../../games/codebreaker/ui';
+import type { RevState, RevMove } from '../../games/reversi/core';
+import { reversi } from '../../games/reversi/core';
+import { draw as drawGame, type DrawState, type DrawAction } from '../../games/draw-guess/core';
+import { makeRng } from '../../games/core/rng';
 
 interface LoadedGame {
   Board: React.ComponentType<{
@@ -622,6 +654,14 @@ function useGameModule(gameId: string | null): LoadedGame | null {
         const u = await import('../../games/codebreaker/ui');
         m = u;
         game = cb as unknown as TurnGame<CbState, Guess> as never;
+      } else if (gameId === 'reversi') {
+        const u = await import('../../games/reversi/ui');
+        m = u;
+        game = reversi as unknown as TurnGame<RevState, RevMove> as never;
+      } else if (gameId === 'draw-guess') {
+        const u = await import('../../games/draw-guess/ui');
+        m = u;
+        game = drawGame as unknown as TurnGame<DrawState, DrawAction> as never;
       }
       if (alive && m && game) {
         setMod({ Board: m.default as LoadedGame['Board'], game });
@@ -632,5 +672,22 @@ function useGameModule(gameId: string | null): LoadedGame | null {
     };
   }, [gameId]);
   return mod;
+}
+
+/* deterministic codebreaker secret pair for matches created without
+   secrets in config — both clients derive the same pair from the match
+   seed, so the replay is identical on both sides. */
+function cbSecretsFromSeed(seed: number): { secretP1: Code; secretP2: Code } {
+  const pick = (salt: number): Code => {
+    const rng = makeRng((seed ^ salt) >>> 0);
+    const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const out: number[] = [];
+    while (out.length < 4) {
+      const i = rng.int(pool.length);
+      out.push(pool.splice(i, 1)[0]!);
+    }
+    return out as Code;
+  };
+  return { secretP1: pick(0x1a2b), secretP2: pick(0x3c4d) };
 }
 

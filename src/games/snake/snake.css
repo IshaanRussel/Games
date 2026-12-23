@@ -1,4 +1,4 @@
-/* Snake · Dot Matrix. Chunky canvas, scanline overlay, hud. */
+/* Snake · Dot Matrix. Smooth gliding canvas, scanline overlay, hud, D-pad. */
 
 .snake-wrap {
   position: relative;
@@ -10,11 +10,13 @@
 }
 
 .snake-cv {
-  width: 100%;
+  width: min(94vw, 560px);
+  /* keep room for the hud + D-pad on short viewports */
+  width: min(94vw, 560px, calc(68svh * 2 / 3));
   aspect-ratio: 2 / 3; /* 20×30 grid */
+  margin: 0 auto;
   background: var(--bg);
   border: 1px solid var(--line);
-  image-rendering: pixelated;
   touch-action: none; /* §13: no scrolling mid-game */
 }
 
@@ -41,4 +43,60 @@
 .snake-count {
   color: var(--accent);
   font-weight: 700;
+}
+
+/* ── on-screen steering pad ────────────────────────────────────────── */
+.snake-pad {
+  --padbtn: clamp(52px, 14vw, 64px);
+  display: grid;
+  grid-template-columns: repeat(3, var(--padbtn));
+  grid-template-rows: repeat(3, var(--padbtn));
+  grid-template-areas:
+    '. u .'
+    'l c r'
+    '. d .';
+  gap: 6px;
+  justify-content: center;
+  margin: 0 auto;
+  padding-top: 2px;
+}
+
+.pad-btn {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(18, 58, 31, 0.35);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 60ms ease, border-color 60ms ease, color 60ms ease;
+}
+
+.pad-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pad-btn:active {
+  transform: scale(0.93);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pad-btn svg {
+  width: 52%;
+  height: 52%;
+  display: block;
+}
+
+.pad-u { grid-area: u; }
+.pad-l { grid-area: l; }
+.pad-r { grid-area: r; }
+.pad-d { grid-area: d; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pad-btn { transition: none; }
 }

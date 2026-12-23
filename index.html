@@ -8,6 +8,17 @@
     />
     <title>Y/N</title>
     <meta name="description" content="A small, fast, two-player arcade." />
+    <!-- Per-game display fonts (B): one Google Fonts request, loaded
+         async so first paint never blocks. The skin css files pick
+         these up by family name; missing weights fall back cleanly. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Nunito:wght@400;700;800&family=Playfair+Display:wght@500;700&family=Space+Grotesk:wght@400;500;700&family=Caveat:wght@600&family=Silkscreen:wght@400;700&family=Special+Elite&family=Fredoka:wght@400;600&family=Bungee&family=Chakra+Petch:wght@400;700&family=Yeseva+One&family=Rock+Salt&family=Pixelify+Sans:wght@400;600&family=Shrikhand&family=Orbitron:wght@400;700&family=Quicksand:wght@400;600&family=Architects+Daughter&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
     <script>
       // Pre-paint theme: no flash of wrong theme. Default dark.
       try {
@@ -21,9 +32,9 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self';
   script-src 'self' 'unsafe-inline';
-  style-src 'self' 'unsafe-inline';
+  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   img-src 'self' data:;
-  font-src 'self';
+  font-src 'self' https://fonts.gstatic.com;
   connect-src 'self' https://*.supabase.co wss://*.supabase.co"
     />
       <style>

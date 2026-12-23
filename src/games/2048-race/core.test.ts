@@ -66,7 +66,7 @@ describe('g2048 core', () => {
     const s: G2048Sim = {
       grid: [2, 4, 8, 16, 2, 4, 8, 16, 0, 0, 0, 0, 0, 0, 0, 0],
       score: 0, spawnCount: 2, moves: 0, lastDir: null,
-      lastMerged: [], lastSpawn: -1, dead: false,
+      lastMerged: [], lastSpawn: -1, lastTrail: [], dead: false,
     };
     const after = g2048.step(s, 1, IN({ dx: -1 })); // L: nothing moves
     expect(after.moves).toBe(0);

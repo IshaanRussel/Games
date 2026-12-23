@@ -1,7 +1,9 @@
-/* 2048 Race · Swiss Minimal. Flat, tight grid; ink values only. */
+/* 2048 Race · Swiss Minimal. Two layers: a STATIC grid of 16 slots
+   (nothing in it ever animates — the lines can't shift) and an
+   absolutely-positioned tile layer that slides, pops and pulses. */
 
 .g2048-wrap {
-  width: min(94vw, 560px);
+  width: min(94vw, 460px);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -17,6 +19,7 @@
 }
 
 .g2048-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
@@ -28,44 +31,60 @@
   touch-action: none;
 }
 
-.g2048-cell {
+/* static empty slots — no transition, no animation, ever */
+.g2048-slot {
+  background: var(--bg-2);
+  border-radius: var(--radius-sm);
+}
+
+/* the tile layer: absolute, out of the grid flow */
+.g2048-tiles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.g2048-tile {
+  position: absolute;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-2);
   border-radius: var(--radius-sm);
   color: var(--ink);
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1rem, 5vw, 1.8rem);
-  transition: transform var(--dur-2) var(--ease);
+  background: var(--bg-2);
+  /* the slide: tiles glide cell-to-cell */
+  transition:
+    left 110ms var(--ease),
+    top 110ms var(--ease);
 }
 
 /* value classes: ink-graded, Swiss restraint (no rainbow) */
-.g2048-cell.v2    { color: var(--ink-2); }
-.g2048-cell.v4    { color: var(--ink); font-size: clamp(1rem, 5vw, 1.9rem); }
-.g2048-cell.v8    { color: var(--ink); background: var(--bg-alt); }
-.g2048-cell.v16   { color: var(--bg-2); background: var(--ink); }
-.g2048-cell.v32   { color: var(--bg-2); background: var(--ink); letter-spacing: -0.02em; }
-.g2048-cell.v64,
-.g2048-cell.v128,
-.g2048-cell.v256,
-.g2048-cell.v512,
-.g2048-cell.v1024,
-.g2048-cell.v2048 {
+.g2048-tile.v2    { color: var(--ink-2); }
+.g2048-tile.v4    { color: var(--ink); }
+.g2048-tile.v8    { color: var(--ink); background: var(--bg-alt); }
+.g2048-tile.v16   { color: var(--bg-2); background: var(--ink); }
+.g2048-tile.v32   { color: var(--bg-2); background: var(--ink); letter-spacing: -0.02em; }
+.g2048-tile.v64,
+.g2048-tile.v128,
+.g2048-tile.v256,
+.g2048-tile.v512,
+.g2048-tile.v1024,
+.g2048-tile.v2048 {
   color: var(--bg-2);
   background: var(--ink);
   border: 2px solid var(--accent-2); /* gold edge from 64 up */
-  font-size: clamp(0.9rem, 4.4vw, 1.6rem);
+  box-sizing: border-box;
 }
 
-/* new tile pops at 1.1 (§10.7) */
-.g2048-cell.pop {
+/* a fresh spawn scales up from nothing */
+.g2048-tile.pop {
   animation: g2048-pop 160ms var(--ease);
 }
 
-/* merge pulses once (§10.7) */
-.g2048-cell.merged {
+/* a merge result pulses once — scale only, the slot grid is untouched */
+.g2048-tile.merged {
   animation: g2048-merge 220ms var(--ease);
 }
 
@@ -78,18 +97,22 @@
 }
 
 @keyframes g2048-pop {
-  0% { transform: scale(1.1); opacity: 0.4; }
+  0% { transform: scale(0.55); opacity: 0.4; }
   100% { transform: scale(1); opacity: 1; }
 }
 
 @keyframes g2048-merge {
-  0% { transform: scale(1.18); }
+  0% { transform: scale(1); }
+  45% { transform: scale(1.14); }
   100% { transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .g2048-cell, .g2048-cell.pop, .g2048-cell.merged {
+  .g2048-tile {
     transition: none;
+  }
+  .g2048-tile.pop,
+  .g2048-tile.merged {
     animation: g2048-fade var(--dur-2) var(--ease);
   }
 }

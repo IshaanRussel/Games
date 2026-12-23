@@ -68,6 +68,13 @@
   opacity: 0.55;
 }
 
+.bubble-who {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  margin-bottom: 0.12rem;
+}
+
 .th-compose {
   display: flex;
   gap: 0.6rem;

@@ -2,7 +2,7 @@
 
 .flap-wrap {
   position: relative;
-  width: min(94vw, 560px);
+  width: min(94vw, 480px);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -10,8 +10,11 @@
 }
 
 .flap-cv {
-  width: 100%;
+  width: min(94vw, 480px);
+  /* keep the hud reachable on short viewports */
+  width: min(94vw, 480px, calc(66svh * 10 / 15));
   aspect-ratio: 10 / 15;
+  margin: 0 auto;
   background: var(--bg);
   border: var(--border) solid var(--ink);
   border-radius: var(--radius);
@@ -31,4 +34,19 @@
 .flap-count {
   color: var(--accent-2);
   font-weight: 800;
+}
+
+.flap-hint {
+  color: var(--accent-2);
+  font-weight: 800;
+  animation: flap-hint-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes flap-hint-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flap-hint { animation: none; }
 }

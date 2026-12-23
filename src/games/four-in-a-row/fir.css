@@ -50,13 +50,13 @@
 .fir-cell.d1 .fir-disc {
   background: var(--accent);
   box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18);
-  animation: fir-drop 320ms var(--ease);
+  animation: fir-drop var(--dur, 470ms) ease-in;
 }
 
 .fir-cell.d2 .fir-disc {
   background: var(--accent-2);
   box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18);
-  animation: fir-drop 320ms var(--ease);
+  animation: fir-drop var(--dur, 470ms) ease-in;
 }
 
 /* winning four: white ring pulse (§10.2) */
@@ -87,13 +87,16 @@
 }
 
 .fir-cell.just .fir-disc {
-  animation: fir-drop 360ms var(--ease);
+  animation: fir-drop var(--dur, 470ms) ease-in;
 }
 
+/* gravity: --fall (distance) and --dur (duration) are set inline per
+   disc — a bottom-row disc falls six cells in ~470 ms, a top-row disc
+   one cell in ~195 ms, accelerating (ease-in) with a settle bounce */
 @keyframes fir-drop {
-  0% { transform: translateY(-260%); opacity: 0.4; }
-  62% { transform: translateY(6%); }
-  82% { transform: translateY(-3%); }
+  0% { transform: translateY(var(--fall, -768%)); opacity: 0.55; }
+  70% { transform: translateY(5%); opacity: 1; }
+  85% { transform: translateY(-2.5%); }
   100% { transform: none; opacity: 1; }
 }
 

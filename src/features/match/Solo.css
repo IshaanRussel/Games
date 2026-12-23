@@ -101,3 +101,20 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* difficulty selector (solo: tic-tac-toe bot strength, sliding-puzzle
+   board size) */
+.solo-diff {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.75rem 0.1rem;
+}
+
+.solo-diff-note {
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  text-align: center;
+}

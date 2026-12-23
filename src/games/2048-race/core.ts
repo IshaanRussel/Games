@@ -14,6 +14,10 @@ export interface G2048Sim {
   lastDir: 'L' | 'R' | 'U' | 'D' | null;
   lastMerged: number[]; // cell indices that merged this move (for pulse)
   lastSpawn: number; // cell index that spawned (for pop)
+  /* per-tile movement this move: which cell each surviving tile slid
+     from → to; merge = one of an absorbed pair (both entries share
+     `to`). Drives the tile-layer slide animation in ui.tsx. */
+  lastTrail: { from: number; to: number; merge: boolean }[];
   dead: boolean;
 }
 
@@ -88,11 +92,13 @@ function move(grid: number[], dir: Dir4): {
   gained: number;
   moved: boolean;
   merged: number[];
+  trail: { from: number; to: number; merge: boolean }[];
 } | null {
   const next = [...grid];
   let gained = 0;
   let moved = false;
   const merged: number[] = [];
+  const trail: { from: number; to: number; merge: boolean }[] = [];
   const lines = dir === 'L' || dir === 'R' ? ROWS : COLS;
   for (let li = 0; li < 4; li++) {
     const raw = lines[li]!;
@@ -106,10 +112,30 @@ function move(grid: number[], dir: Dir4): {
       if (next[cell] !== line[k]) moved = true;
       next[cell] = line[k]!;
     }
+    // rebuild the from → to mapping with the same pairing rules
+    // collapseLine uses (nearest pair first over the non-zero tiles)
+    const srcPos: number[] = [];
+    for (let p = 0; p < 4; p++) if (vals[p] !== 0) srcPos.push(p);
+    let i = 0;
+    let outN = 0; // output position among non-zero tiles
+    while (i < srcPos.length) {
+      const a = vals[srcPos[i]!]!;
+      const b = i + 1 < srcPos.length ? vals[srcPos[i + 1]!]! : null;
+      const dest = cells[outN]!;
+      if (b === a) {
+        trail.push({ from: cells[srcPos[i]!]!, to: dest, merge: true });
+        trail.push({ from: cells[srcPos[i + 1]!]!, to: dest, merge: true });
+        i += 2;
+      } else {
+        trail.push({ from: cells[srcPos[i]!]!, to: dest, merge: false });
+        i += 1;
+      }
+      outN++;
+    }
     for (const k of mergedAt) merged.push(cells[k]!);
   }
   if (!moved) return null;
-  return { grid: next, gained, moved, merged };
+  return { grid: next, gained, moved, merged, trail };
 }
 
 export const g2048: RaceGame<G2048Sim> = {
@@ -148,6 +174,7 @@ export const g2048: RaceGame<G2048Sim> = {
       lastDir: null,
       lastMerged: [],
       lastSpawn: c2,
+      lastTrail: [],
       dead: false,
     };
   },
@@ -161,13 +188,13 @@ export const g2048: RaceGame<G2048Sim> = {
     else if (input.dy > 0) dir = 'D';
     else if (input.dy < 0) dir = 'U';
     if (dir === null) {
-      return { ...s, lastMerged: [], lastSpawn: -1 };
+      return { ...s, lastMerged: [], lastSpawn: -1, lastTrail: [] };
     }
 
     const res = move(s.grid, dir);
     if (res === null) {
       // rejected: no shake (§10.7) — just no-op
-      return { ...s, lastMerged: [], lastSpawn: -1 };
+      return { ...s, lastMerged: [], lastSpawn: -1, lastTrail: [] };
     }
 
     // spawn after an effective move
@@ -189,6 +216,7 @@ export const g2048: RaceGame<G2048Sim> = {
       lastDir: dir,
       lastMerged: res.merged,
       lastSpawn,
+      lastTrail: res.trail,
     };
     return next;
   },

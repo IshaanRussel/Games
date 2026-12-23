@@ -1,0 +1,170 @@
+/* Five · Typewriter. */
+
+.five-wrap {
+  position: relative;
+  width: min(94vw, 430px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  font-family: var(--font-ui);
+}
+
+.five-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+
+.five-stat b {
+  color: var(--accent);
+}
+
+.five-note {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.five-board {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: var(--bg-alt);
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(42, 27, 15, 0.18);
+}
+
+.five-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.five-cell {
+  aspect-ratio: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 5vw, 1.6rem);
+  text-transform: uppercase;
+  border: 2px solid var(--line);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--ink);
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.five-cell.has {
+  border-color: #8a7657;
+}
+
+/* m0 absent — pale paper */
+.five-cell.m0.done,
+.five-row.done .five-cell.m0 {
+  background: #d9cdaf;
+  border-color: #c9b990;
+  color: #6f5f42;
+}
+
+/* m1 present — ribbon smudge */
+.five-row.done .five-cell.m1 {
+  background: #c4a35a;
+  border-color: #a0522d;
+  color: #2a1b0f;
+}
+
+/* m2 exact — punched through to darker paper */
+.five-row.done .five-cell.m2 {
+  background: #2a1b0f;
+  border-color: #1a0f08;
+  color: #f0e7d5;
+}
+
+/* the row stamps on submit */
+.five-row.done {
+  animation: five-stamp 240ms ease-out;
+}
+
+@keyframes five-stamp {
+  0% { transform: translateY(-2px) scale(1.02); }
+  60% { transform: translateY(1px) scale(0.99); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* ── the keyboard ───────────────────────────────────────────────── */
+
+.five-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.five-keyrow {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.five-key {
+  min-width: clamp(26px, 8.4vw, 38px);
+  height: clamp(34px, 9vw, 46px);
+  padding: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(0.9rem, 3.6vw, 1.1rem);
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--bg-alt);
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(42, 27, 15, 0.35);
+  transition: transform 90ms ease, box-shadow 90ms ease, background 160ms ease;
+}
+
+.five-key:hover {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(42, 27, 15, 0.35);
+}
+
+.five-key:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.five-key.wide {
+  min-width: clamp(40px, 13vw, 58px);
+  font-size: clamp(0.9rem, 3.4vw, 1rem);
+}
+
+.five-key.go {
+  background: var(--accent);
+  color: #f0e7d5;
+  border-color: #5a3a20;
+}
+
+/* keyboard letter states (typewriter palette, not green/yellow) */
+.five-key.m1 {
+  background: #c4a35a;
+  color: #2a1b0f;
+  border-color: #a0522d;
+}
+
+.five-key.m2 {
+  background: #2a1b0f;
+  color: #f0e7d5;
+  border-color: #1a0f08;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .five-row.done,
+  .five-cell,
+  .five-key {
+    animation: none !important;
+    transition: none !important;
+  }
+}

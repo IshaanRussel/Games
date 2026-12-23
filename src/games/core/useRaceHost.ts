@@ -42,7 +42,7 @@ export interface RaceHost<S> {
 
 export function useRaceHost<S extends object>(opts: RaceHostOpts<S>): RaceHost<S> {
   const { game, seed, startAt, onFinish, render } = opts;
-  const inputRef = useRef<Input>({ taps: 0, dx: 0, dy: 0, press: 0 });
+  const inputRef = useRef<Input>({ taps: 0, dx: 0, dy: 0, press: 0, hold: false });
   const simRef = useRef<S | null>(null);
   const tickRef = useRef(0);
   const rafRef = useRef(0);
@@ -147,6 +147,7 @@ export function useRaceHost<S extends object>(opts: RaceHostOpts<S>): RaceHost<S
           dx: inputRef.current.dx,
           dy: inputRef.current.dy,
           press: inputRef.current.press,
+          hold: inputRef.current.hold === true,
         };
         // consume edge inputs
         inputRef.current.taps = 0;

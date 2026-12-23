@@ -1,0 +1,56 @@
+/* Brick Buster · Clay. */
+
+.brick-wrap {
+  position: relative;
+  width: min(94vw, 460px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.brick-cv {
+  width: min(94vw, 460px);
+  /* leave room for hud on short viewports */
+  width: min(94vw, 460px, calc(64svh * 5 / 7));
+  aspect-ratio: 5 / 7; /* 100×140 world */
+  margin: 0 auto;
+  background: #ffe4c4;
+  border: 2px solid #e8b58e;
+  border-radius: 14px;
+  touch-action: none;
+  box-shadow: 0 6px 18px rgba(139, 90, 60, 0.25);
+}
+
+.brick-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+
+.brick-stat b {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.brick-lives {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.brick-life {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e85d75;
+  border: 1.5px solid #8b5a3c;
+  display: inline-block;
+}
+
+.brick-note {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}

@@ -58,9 +58,17 @@ export function FirBoard({ state, myTurn, me, onMove, lastAction }: FirBoardProp
   const tap = (col: number) => {
     if (!myTurn) return;
     if (legalCols.has(col)) {
+      const land = landingRow(state.grid, col); // physical row, 0 = bottom
       onMove({ col });
       play('place');
       buzz(14);
+      // the disc thunks when it lands — the fall is distance-proportional
+      const steps = land !== null ? HEIGHT - land : HEIGHT;
+      const fallMs = 140 + steps * 55;
+      window.setTimeout(() => {
+        play('boom');
+        buzz(18);
+      }, fallMs + 30);
     } else {
       setBouncedCol(col);
       play('error');
@@ -98,12 +106,16 @@ export function FirBoard({ state, myTurn, me, onMove, lastAction }: FirBoardProp
             />
           ) : null}
           {Array.from({ length: HEIGHT }, (_, r) => {
-            const up = HEIGHT - 1 - r; // index 0 = top visually
+            const up = HEIGHT - 1 - r; // physical row, 0 = bottom
             const v = state.grid[c]![up]!;
             const id = `${c}-${up}`;
             const just =
               lastAction?.col === c &&
               up === (landingRow(state.grid, c) ?? 0) - 1; // last disc in this column
+            /* gravity: a disc falls from above the column top down to
+               its cell — distance and duration both scale with how far
+               it has to travel */
+            const steps = HEIGHT - up; // 1 (top row) .. 6 (bottom row)
             return (
               <span
                 key={r}
@@ -116,7 +128,16 @@ export function FirBoard({ state, myTurn, me, onMove, lastAction }: FirBoardProp
                 }`}
               >
                 {v !== 0 ? (
-                  <span className="fir-disc" aria-hidden="true" />
+                  <span
+                    className="fir-disc"
+                    aria-hidden="true"
+                    style={
+                      {
+                        '--fall': `-${steps * 128}%`,
+                        '--dur': `${140 + steps * 55}ms`,
+                      } as React.CSSProperties
+                    }
+                  />
                 ) : null}
               </span>
             );

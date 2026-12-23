@@ -14,6 +14,7 @@ import './AppLayout.css';
 const NAV = [
   { to: '/', label: 'Play', icon: 'play', end: true },
   { to: '/friends', label: 'Friends', icon: 'friends', end: false },
+  { to: '/chat', label: 'Chat', icon: 'chat', end: false },
   { to: '/me', label: 'You', icon: 'user', end: false },
 ] as const;
 
